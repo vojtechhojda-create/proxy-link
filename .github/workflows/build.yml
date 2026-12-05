@@ -1,0 +1,169 @@
+name: build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+# výchozí oprávnění jen pro čtení; zápis má až job release
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # reverzní doména pro applicationId; změň v Settings > Secrets and variables > Actions > Variables (APP_ORG)
+  # PŘED prvním vydáním, po vydání se nemění
+  APP_ORG: ${{ vars.APP_ORG || 'online.vhojda' }}
+  # verze flutteru; lze přepsat proměnnou FLUTTER_VERSION
+  FLUTTER_VERSION: ${{ vars.FLUTTER_VERSION || '3.32.x' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  reference-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install cryptography noiseprotocol
+      - name: noise reference proti oficiálnímu vektoru
+        run: python tools/check_noise_vector.py test/vectors/noise_vectors.json
+      - name: kontrast
+        run: python scripts/contrast.py
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: platformní složka android (flutter create, minSdk 33, oprávnění, share target, služba)
+        run: bash tools/ci_prepare.sh android
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      # chyby a varování shodí job, informační upozornění ne (kód je psaný bez překladače, první běh bude hlučný)
+      - name: flutter analyze
+        if: ${{ !cancelled() }}
+        run: flutter analyze --no-fatal-infos 2>&1 | tee analyze.log
+      - name: flutter test
+        if: ${{ !cancelled() }}
+        run: flutter test --reporter expanded 2>&1 | tee test.log
+      # APK se postaví i při neúspěšných testech, aby šlo aplikaci zkusit na telefonu
+      - name: flutter build apk --debug
+        if: ${{ !cancelled() }}
+        run: flutter build apk --debug 2>&1 | tee build.log
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: proxylink-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: logs
+          path: |
+            analyze.log
+            test.log
+            build.log
+          if-no-files-found: ignore
+
+  # pc a ios: jen kontrola, že se přeloží. Android je první, tyto cíle nejsou ověřené (macOS potřebuje navíc
+  # entitlements pro síť a klíčenku, ios podpis). continue-on-error: červený krok nezhroutí celý běh,
+  # výsledek zkontroluj v logu každého jobu, zelená zde NEZNAMENÁ, že platforma funguje.
+  desktop-ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, platform: windows, cmd: 'flutter build windows' }
+          - { os: macos-latest, platform: macos, cmd: 'flutter build macos' }
+          - { os: macos-latest, platform: ios, cmd: 'flutter build ios --no-codesign' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: bash tools/ci_prepare.sh ${{ matrix.platform }}
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: ${{ matrix.cmd }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, reference-checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: značka odpovídá verzi v pubspec.yaml
+        run: |
+          V=$(grep -E '^version:' pubspec.yaml | sed -E 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          if [ "v$V" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::značka $GITHUB_REF_NAME neodpovídá verzi $V v pubspec.yaml"
+            exit 1
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: bash tools/ci_prepare.sh android
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter build apk --release
+      - name: podpis (klíč jen ze Secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::chybí Secrets pro podpis (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD)"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          OUT="ProxyLink-${GITHUB_REF_NAME}.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "$OUT" build/app/outputs/flutter-apk/app-release.apk
+          "$BT/apksigner" verify "$OUT"
+          rm -f "$RUNNER_TEMP/release.jks"
+          sha256sum "$OUT" > "$OUT.sha256"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ProxyLink-${{ github.ref_name }}.apk
+            ProxyLink-${{ github.ref_name }}.apk.sha256
