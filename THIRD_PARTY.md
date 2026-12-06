@@ -16,8 +16,8 @@ Licence knihoven se zobrazují v aplikaci (O aplikaci > Zobrazit licence) z meta
 | local_auth | systémové biometrické ověření |
 | wakelock_plus | displej zůstane zapnutý, dokud panel čeká na odpověď |
 
-- písma Sol Mono, Sol Regular (Sol Sans), Sol Display: SIL Open Font License 1.1 (`assets/fonts/OFL.txt`, kopie `docs/licenses/OFL-Sol.txt`). v souboru licence zbývá doplnit řádek s adresou repozitáře písem (TODO v původním souboru).
+- písma Sol Mono, Sol Regular (Sol Sans), Sol Display: SIL Open Font License 1.1 (`assets/fonts/OFL.txt`, kopie `docs/licenses/OFL-Sol.txt`). řádek s copyright má doplněného držitele (Vojtěch Hojda) a adresu jeho účtu na GitHubu; stejnou úpravu je potřeba udělat i v samotném repozitáři písem (`sol-fonts/OFL.txt`), kde zůstal `TODO`.
 - ikony `assets/icons`, loga `assets/logos`: podklady autora.
 - Noise: protokol je veřejná specifikace; testovací vektory z projektu cacophony (`test/vectors/noise_vectors.json`, zdroj uveden v souboru). licenci tohoto souboru jsem neověřoval.
 - model obličeje: **žádný není přibalen.** před přibalením se musí ověřit licence vah (viz docs/security.md).
-- licence samotného projektu (LICENSE) **není určena**, rozhodne autor.
+- licence samotného projektu: MIT (`LICENSE`, Copyright (c) 2026 Vojtěch Hojda). Písma Sol zůstávají pod OFL 1.1, což MIT nemění. Nejde o právní radu.

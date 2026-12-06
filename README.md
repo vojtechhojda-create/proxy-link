@@ -46,7 +46,7 @@ viz `docs/PHASE_0.md`. kontrast tokenů: `python scripts/contrast.py` zapíše `
 
 ## licence
 
-licence projektu (`LICENSE`) určí autor, zatím není. třetí strany: `THIRD_PARTY.md`.
+kód: MIT (`LICENSE`). písma Sol: SIL OFL 1.1. třetí strany: `THIRD_PARTY.md`.
 
 písma Sol: SIL OFL 1.1 (`assets/fonts/OFL.txt`). zatím jde o preview řezy.
-ikony a loga: podklady autora. licence ostatních knihoven se doplní ve fázi 8.
+ikony a loga: podklady autora (zatím bez samostatné licence, viz `docs/CO_POTREBUJU.md`). licence knihoven: `THIRD_PARTY.md`.

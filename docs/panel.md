@@ -38,8 +38,8 @@ stav: napsáno jako samostatný widget se zkušebními stavy a widget testy. **N
 - čtečka: popisky a živá oblast
 - widget testy nebyly spuštěny, mohou obsahovat chyby
 
-## rozhodnutí ke schválení
-1. poloměr horních rohů 24 dp, výška 40 % (vzor ~45 %)
-2. popisek "Zamítnout" v panelu vs "Odmítnout" ve zbytku aplikace (sjednotit?)
-3. po vypršení zůstává panel "Vypršelo" zobrazený, dokud ho uživatel nezavře
-4. u stavů bez volby je kromě křížku i tlačítko Zavřít
+## schválená rozhodnutí (2026-12-05)
+- horní rohy 24 dp a výška 40 %: schváleno
+- popisek "Zamítnout" v panelu, "Odmítnout" ve zbytku aplikace: schváleno beze změny
+- po vypršení zůstává panel "Vypršelo" zobrazený, dokud ho uživatel nezavře, a u stavů bez volby je kromě křížku tlačítko Zavřít: beru jako schválené (nezpochybněno)
+- nový balíček `wakelock_plus` pro udržení displeje: nezpochybněno

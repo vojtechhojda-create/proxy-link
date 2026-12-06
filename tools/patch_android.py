@@ -38,7 +38,6 @@ def ndk(t):
     return re.sub(r"(android\s*\{)", r'\1\n    ndkVersion = "27.0.12077973"', t, count=1)
 edit(gradle[0], min_sdk)
 edit(gradle[0], ndk)
-<<<<<<< HEAD:tools/patch_android.py
 
 # 1b) receive_sharing_intent: Java 1.8 vs. Kotlin 17 shodí build ("Inconsistent JVM-target compatibility")
 GRADLE_PROPS = "android/gradle.properties"
@@ -48,8 +47,6 @@ def jvm_validation(t):
         return t
     return t.rstrip("\n") + "\n" + key + "=warning\n"
 edit(GRADLE_PROPS, jvm_validation)
-=======
->>>>>>> ab461ef (Oprava buildu: nullable l10n getter, pattern assignmenty, import tokens, NDK):proxy-link/tools/patch_android.py
 
 # 2) manifest
 MANIFEST = "android/app/src/main/AndroidManifest.xml"

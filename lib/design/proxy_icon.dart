@@ -11,9 +11,8 @@ class ProxyIcon extends StatelessWidget {
   final Color? color;
   final String? semanticLabel;
 
-  /// ic_warning je návrh k posouzení a leží zatím odděleně.
-  static String assetFor(String name) =>
-      name == 'warning' ? 'assets/proposed/ic_warning.svg' : 'assets/icons/ic_$name.svg';
+  /// Všechny ikony (včetně schválené ic_warning) jsou v assets/icons/ic_<name>.svg.
+  static String assetFor(String name) => 'assets/icons/ic_$name.svg';
 
   @override
   Widget build(BuildContext context) {

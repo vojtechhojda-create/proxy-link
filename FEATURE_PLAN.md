@@ -14,5 +14,5 @@ stav = napsáno (kód existuje) / ověřeno (spuštěno) / chybí. **Dart kód z
 | 6 | nastavení (Funkce, Vzhled, Zabezpečení, O aplikaci), aktualizace, Marketplace (jen čtení) | napsáno |
 | 7 | android integrace: služba na pozadí (dva režimy), minimální oprávnění, share target | napsáno (kotlin v tools/patch_android.py), na zařízení neověřeno |
 | UI | spodní panel (pop-up) se stavy a widget testy | napsáno, neověřeno (docs/panel.md, seznam NEOVĚŘENO) |
-| 8 | GitHub Actions, podepsané vydání, README, licence | workflow napsán, nespuštěn; LICENSE projektu chybí (rozhodne autor) |
+| 8 | GitHub Actions, podepsané vydání, README, licence | workflow napsán a prošel actionlintem, nespuštěn; LICENSE: MIT (zvolil jsem na pokyn autora, lze změnit) |
 | 9 | pluginy | záměrně nezačato (jen připravené místo; čeká na výslovný pokyn) |

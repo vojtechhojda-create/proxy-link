@@ -22,7 +22,3 @@ lib/l10n/app_localizations*.dart
 /macos/
 /linux/
 /web/
-
-pubspec.lock
-
-pubspec.lock

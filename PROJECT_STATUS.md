@@ -1,5 +1,11 @@
 # PROJECT_STATUS
 
+## rozhodnutí autora (2026-12-05)
+- schváleno: ic_warning (přesunuta do assets/icons), poloměr 14 dp, panel 24 dp a 40 %, "Zamítnout" v panelu, velká písmena v QR, popisek "ProxyLink (v3.0.0)"
+- odloženo ("zatím ok"): ověření obličejem, fáze 9 pluginy
+- deleguje: LICENSE (hotovo: MIT) a copyright v OFL.txt (hotovo)
+- čeká se na: dokument LAB a ikony, viz docs/CO_POTREBUJU.md
+
 ## aktuální úkol
 proxylink v3.0.0: spodní panel (pop-up) napsán včetně zkušebních stavů a widget testů; fáze 0-8 jako dřív. NEPŘELOŽENO ani nespuštěno v dartu.
 
@@ -26,7 +32,7 @@ OLED splynutí, pod lištou gest/tlačítek, gesta, zatemnění (žádné; průc
 ## nehotovo
 - ověření obličejem: chybí model s ověřenou licencí a snímání (UI to hlásí, obličej nenabízí)
 - fáze 9 pluginy: záměrně nezačato (čeká na výslovný pokyn)
-- LAB (animace fajfky a křížku podle LAB), LICENSE projektu, copyright v OFL.txt, schválení ic_warning a poloměru rohů
+- LAB (animace fajfky a křížku podle LAB) a launcher ikony; licence ikon a log (viz docs/CO_POTREBUJU.md)
 - výběr cílového zařízení při sdílení, průběh přenosu v UI, ios share extension, automatické hledání zařízení v síti
 
 ## poslední ověření
