@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>ProxyLink</title>
+<style>
+:root {
+  --bg: #080C18;
+  --surface: #0E172E;
+  --surface-hover: #162447;
+  --surface-alt: #0B1224;
+  --border: #1E293B;
+  --primary: #22C55E;
+  --primary-hover: #16A34A;
+  --primary-text: #022C22;
+  --secondary: #1E3A8A;
+  --secondary-hover: #2563EB;
+  --text: #F1F5F9;
+  --muted: #94A3B8;
+  --danger: #EF4444;
+  --radius-card: 8px;
+  --radius-btn: 4px;
+  --gap: 16px;
+}
+/* follows the Windows light / dark setting (the app theme source is "system") */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #F3F3F3;
+    --surface: #FFFFFF;
+    --surface-hover: #EDEDED;
+    --surface-alt: #F0F0F0;
+    --border: #E0E0E0;
+    --primary: #16A34A;
+    --primary-hover: #15803D;
+    --primary-text: #FFFFFF;
+    --text: #1B1B1B;
+    --muted: #5C5C5C;
+    --danger: #C42B1C;
+  }
+}
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-left img {
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.header-titles h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+}
+.header-titles .sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--primary);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.badge .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.layout-container {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: var(--gap);
+  padding: var(--gap) 24px;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+.sidebar, .main-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.tabs-row {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: 9px;
+  margin-bottom: 12px;
+}
+.tab-btn {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.tab-btn.active {
+  background: var(--surface-hover);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.qr-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+}
+.qr-frame {
+  background: #ffffff;
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.code-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 6px;
+}
+.code-val {
+  font: 700 28px ui-monospace, Consolas, monospace;
+  letter-spacing: 3px;
+  color: var(--primary);
+  background: var(--surface-alt);
+  padding: 4px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.hint {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--primary);
+  color: var(--primary-text);
+  border: 0;
+  border-radius: var(--radius-btn);
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn:hover { background: var(--primary-hover); }
+.btn.secondary { background: var(--secondary); color: var(--text); }
+.btn.secondary:hover { background: var(--secondary-hover); }
+.btn.ghost {
+  background: var(--surface-hover);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn.ghost:hover { background: #1C305C; }
+.btn.full { width: 100%; }
+input[type=text] {
+  flex: 1;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  padding: 8px 12px;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+input[type=text]:focus { border-color: var(--primary); }
+select {
+  width: 100%;
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  padding: 7px 10px;
+  font: inherit;
+  outline: none;
+  cursor: pointer;
+}
+select:focus { border-color: var(--primary); }
+label.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.drop-zone {
+  border: 2px dashed var(--border);
+  background: rgba(14, 23, 46, 0.4);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--primary);
+  background: rgba(34, 197, 94, 0.08);
+  color: var(--text);
+}
+.drop-zone svg {
+  margin-bottom: 6px;
+  stroke: var(--primary);
+}
+.items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+.item-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.item-name {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.item-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-hover);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.item-badge.paired { background: rgba(34, 197, 94, 0.15); color: #86EFAC; }
+.item-badge.guest { background: rgba(59, 130, 246, 0.15); color: #93C5FD; }
+.item-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.item-sub.danger { color: var(--danger); }
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  margin: 6px 0 2px;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--primary);
+  width: 0%;
+  transition: width 0.15s ease;
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <img src="icon.png" width="34" height="34" alt="ProxyLink Logo">
+    <div class="header-titles">
+      <h1>ProxyLink</h1>
+      <div id="ver" class="sub">Připojování...</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="badge" title="Bridge pro rozšíření v Chrome a Zen Browseru">
+      <span class="dot"></span>
+      <span>Browser Bridge 8766</span>
+    </div>
+    <button id="folder" class="btn ghost" title="Otevřít složku stažených souborů ve Windows Exploreru">
+      📁 Složka stažených
+    </button>
+  </div>
+</header>
+
+<div class="layout-container">
+  <!-- LEVÝ SLOUPEC: PÁROVÁNÍ, SÍŤ, WINDOWS NASTAVENÍ -->
+  <div class="sidebar">
+    <section class="card">
+      <div class="tabs-row">
+        <button id="tabPair" class="tab-btn active">Trvalé párování</button>
+        <button id="tabGuest" class="tab-btn">Rychlé (host)</button>
+      </div>
+
+      <div class="qr-container">
+        <div class="qr-frame">
+          <img id="qr" alt="Párovací QR" width="160" height="160">
+          <img id="gqr" alt="Host QR" width="160" height="160" class="hidden">
+        </div>
+      </div>
+
+      <div id="pairCodeArea">
+        <div class="code-display">
+          <span id="code" class="code-val">------</span>
+          <button id="newCode" class="btn ghost" title="Vygenerovat nový párovací kód">↺</button>
+        </div>
+        <div class="hint" id="codeHint">Naskenujte QR v mobilní aplikaci nebo zadejte kód</div>
+      </div>
+      <div id="guestHintArea" class="hint hidden" style="margin-top:10px">
+        Platnost 5 minut, jednorázové odeslání bez nutnosti trvalého párování.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Síťové rozhraní</span>
+      </div>
+      <div class="hint" style="text-align:left;margin-bottom:8px">Vyberte IP adresu na stejné Wi-Fi nebo hotspotu:</div>
+      <select id="ip"></select>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Windows integrace</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="checkbox-label" title="Přidá 'Odeslat přes ProxyLink' do nabídky pravého tlačítka myši ve Windows Exploreru a do složky Odeslat (SendTo)">
+          <input id="contextMenu" type="checkbox"> Nabídka sdílení Windows (Pravé tlačítko na soubor -> Odeslat přes ProxyLink)
+        </label>
+        <label class="checkbox-label">
+          <input id="autostart" type="checkbox"> Spustit se systémem Windows
+        </label>
+        <label class="checkbox-label">
+          <input id="strangers" type="checkbox"> Povolit žádosti z nespárovaných zařízení
+        </label>
+        <label class="checkbox-label" title="Spárovaný telefon pak může na tomto počítači stisknout mediální klávesy (přehrát / pozastavit, další, předchozí, hlasitost). Ve výchozím stavu vypnuto.">
+          <input id="media" type="checkbox"> Povolit ovládání hudby z telefonu a zobrazení, co právě hraje
+        </label>
+        <label class="checkbox-label" title="Spárovaný telefon pak může po svém výslovném spuštění přehrávat zvuk tohoto počítače (např. do sluchátek připojených k telefonu). Jen Windows. Ve výchozím stavu vypnuto.">
+          <input id="audioout" type="checkbox"> Povolit přenos zvuku z počítače do telefonu
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <!-- PRAVÝ SLOUPEC: ODESÍLÁNÍ, DRAG & DROP, ZAŘÍZENÍ, PŘENOSY -->
+  <div class="main-panel">
+    <!-- DRAG & DROP PRO WINDOWS EXPLORER -->
+    <div id="dropZone" class="drop-zone" title="Přetáhněte sem soubory pro okamžité odeslání do připojeného mobilu">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      <div style="font-weight:600">Přetáhněte sem soubor z Windows</div>
+      <div style="font-size:11px">nebo klikněte pro výběr souborů z počítače</div>
+    </div>
+
+    <!-- ODESLAT DO TELEFONU -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Odeslat do telefonu</span>
+      </div>
+      <div class="row">
+        <input id="text" type="text" placeholder="Zadejte text, poznámku nebo odkaz...">
+        <button id="sendText" class="btn">Odeslat</button>
+      </div>
+    </section>
+
+    <!-- PŘIPOJENÁ ZAŘÍZENÍ -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Připojená zařízení</span>
+      </div>
+      <div id="devices" class="items-list">
+        <div class="hint" style="text-align:left;padding:6px 0">Žádné připojené zařízení</div>
+      </div>
+    </section>
+
+    <!-- PŘENOSY -->
+    <section class="card" style="flex:1">
+      <div class="card-header">
+        <span class="card-title">Historie přenosů</span>
+      </div>
+      <div id="transfers" class="items-list" style="max-height:220px">
+        <div class="hint" style="text-align:left;padding:6px 0">Žádné nedávné přenosy</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+
+=== brand dark: accent 22C55E, light accent 60D07D, pressed accent 189948
+ok   11.44:1 (need 4.5)  card: primary text
+ok    6.33:1 (need 4.5)  card: secondary text
+ok    6.16:1 (need 4.5)  card: link / accent text (light accent)
+ok   12.98:1 (need 4.5)  floating level (dialog, sheet): primary text
+ok    7.18:1 (need 4.5)  floating level: secondary text
+ok   13.51:1 (need 4.5)  screen background: primary text
+ok    7.47:1 (need 4.5)  screen background: secondary text
+ok    7.79:1 (need 4.5)  primary button: text on accent
+ok    4.81:1 (need 4.5)  primary button pressed: text on pressed accent
+ok    5.25:1 (need 3)  primary button: accent vs the card around it (3:1)
+ok    4.54:1 (need 3)  disabled button: text on its fill (informational, a disabled control is exempt)
+ok    7.98:1 (need 4.5)  secondary button: text
+ok    3.23:1 (need 3)  secondary button: border (outline) vs card
+ok    3.81:1 (need 3)  secondary button: border (outline) vs screen background
+ok    5.44:1 (need 4.5)  filter unselected: text
+ok   10.55:1 (need 4.5)  filter selected: text
+ok    5.25:1 (need 3)  filter selected: accent border vs card (3:1)
+ok    4.84:1 (need 3)  filter selected: bridge vs chip fill (3:1)
+ok    3.23:1 (need 1)  filter unselected vs selected: the edge (accent) vs the unselected edge is told by the bridge and weight as well
+ok    9.39:1 (need 4.5)  navigation: inactive icon and label
+ok   16.98:1 (need 4.5)  navigation: active label
+ok    7.79:1 (need 3)  navigation: active icon (accent, 3:1)
+ok    7.79:1 (need 3)  navigation: active bridge (accent, 3:1)
+ok    5.62:1 (need 3)  switch off: knob vs track (3:1)
+ok    3.23:1 (need 3)  switch off: edge (outline) vs card (3:1)
+ok    7.79:1 (need 3)  switch on: knob vs accent track (3:1)
+ok    5.25:1 (need 3)  switch on: accent track vs card (3:1)
+ok   14.82:1 (need 4.5)  text field: text
+ok    3.23:1 (need 3)  text field: border (outline) vs its surroundings (3:1)
+ok    6.16:1 (need 3)  keyboard focus ring (light accent) vs card (3:1)
+failures: 0
+
+=== brand light: accent 15803D, light accent 0F662F, pressed accent 0C5D2B
+ok   14.53:1 (need 4.5)  card: primary text
+ok    6.19:1 (need 4.5)  card: secondary text
+ok    5.81:1 (need 4.5)  card: link / accent text (light accent)
+ok   16.51:1 (need 4.5)  floating level (dialog, sheet): primary text
+ok    7.03:1 (need 4.5)  floating level: secondary text
+ok   13.36:1 (need 4.5)  screen background: primary text
+ok    5.69:1 (need 4.5)  screen background: secondary text
+ok    5.02:1 (need 4.5)  primary button: text on accent
+ok    8.03:1 (need 4.5)  primary button pressed: text on pressed accent
+ok    4.11:1 (need 3)  primary button: accent vs the card around it (3:1)
+ok    4.93:1 (need 3)  disabled button: text on its fill (informational, a disabled control is exempt)
+ok   11.45:1 (need 4.5)  secondary button: text
+ok    3.96:1 (need 3)  secondary button: border (outline) vs card
+ok    3.64:1 (need 3)  secondary button: border (outline) vs screen background
+ok    5.63:1 (need 4.5)  filter unselected: text
+ok   14.31:1 (need 4.5)  filter selected: text
+ok    4.11:1 (need 3)  filter selected: accent border vs card (3:1)
+ok    4.05:1 (need 3)  filter selected: bridge vs chip fill (3:1)
+ok    2.96:1 (need 1)  filter unselected vs selected: the edge (accent) vs the unselected edge is told by the bridge and weight as well
+ok    6.92:1 (need 4.5)  navigation: inactive icon and label
+ok   16.24:1 (need 4.5)  navigation: active label
+ok    4.59:1 (need 3)  navigation: active icon (accent, 3:1)
+ok    4.59:1 (need 3)  navigation: active bridge (accent, 3:1)
+ok    6.20:1 (need 3)  switch off: knob vs track (3:1)
+ok    3.96:1 (need 3)  switch off: edge (outline) vs card (3:1)
+ok    5.02:1 (need 3)  switch on: knob vs accent track (3:1)
+ok    4.11:1 (need 3)  switch on: accent track vs card (3:1)
+ok   15.58:1 (need 4.5)  text field: text
+ok    3.96:1 (need 3)  text field: border (outline) vs its surroundings (3:1)
+ok    5.81:1 (need 3)  keyboard focus ring (light accent) vs card (3:1)
+failures: 0

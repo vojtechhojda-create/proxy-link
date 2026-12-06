@@ -1,24 +1,9 @@
-.dart_tool/
+node_modules/
+dist/
+state.json
+.gradle/
 build/
-.flutter-plugins*
-.packages
-*.iml
-.idea/
 local.properties
-key.properties
-*.jks
-*.keystore
-
-# generuje flutter gen-l10n
-lib/l10n/app_localizations*.dart
-.flutter-plugins-dependencies
-*.log
-
-# platformní složky vznikají příkazem flutter create (tools/ci_prepare.sh). Chceš-li je mít v repozitáři,
-# odstraň tyto řádky a složky commitni; tools/patch_android.py je umí opakovaně upravit.
-/android/
-/ios/
-/windows/
-/macos/
-/linux/
-/web/
+.idea/
+*.iml
+release/

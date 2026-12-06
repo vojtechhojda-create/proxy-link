@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProxyLink</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="icons/icon-48.png" width="28" height="28" alt="ProxyLink logo" class="logo">
+  <div class="title-group">
+    <h1>ProxyLink</h1>
+    <div id="statusIndicator" class="status-indicator loading">
+      <span class="dot"></span>
+      <span id="statusText">Ověřuji připojení...</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card current-tab-card">
+    <div class="card-label" id="lblCurrentTab">Aktuální stránka</div>
+    <div id="tabTitle" class="tab-title">Načítám...</div>
+    <div id="tabUrl" class="tab-url"></div>
+    <button id="btnSendTab" class="btn primary" disabled>
+      <span id="btnSendTabText">Odeslat do mobilu</span>
+    </button>
+  </section>
+
+  <section class="card quick-send-card">
+    <label for="customText" class="card-label" id="lblQuickSend">Rychlé odeslání textu nebo odkazu</label>
+    <div class="input-row">
+      <input type="text" id="customText" placeholder="https://... nebo text" autocomplete="off">
+      <button id="btnSendCustom" class="btn secondary">Odeslat</button>
+    </div>
+  </section>
+
+  <section id="devicesSection" class="card devices-card hidden">
+    <div class="card-label" id="lblDevices">Připojená zařízení</div>
+    <div id="devicesList" class="devices-list"></div>
+  </section>
+
+  <div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+</main>
+
+<footer>
+  <span id="shortcutHint" class="hint">Zkratka: <kbd>Alt+Shift+P</kbd></span>
+</footer>
+
+<script src="popup.js"></script>
+</body>
+</html>
