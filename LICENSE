@@ -1,26 +1,29 @@
-MIT Non-Commercial & Open Source License with Attribution
-
 Copyright (c) 2026 Vojtěch Hojda
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The author (Vojtěch Hojda) grants permission to any person to use, copy, 
+and distribute this software and associated documentation files (the "Software"), 
+strictly under the following conditions:
 
-1. The above copyright notice, this permission notice, and explicit credit 
-   identifying Vojtěch Hojda as the original creator must be included in all 
-   copies or substantial portions of the Software. These notices and credits 
-   must not be altered, hidden, or removed.
+1. Attribution: 
+   The original copyright notice, this license, and an explicit credit 
+   identifying Vojtěch Hojda as the sole creator must be included in all 
+   copies or substantial portions of the Software. These notices must not 
+   be altered, hidden, or removed.
 
-2. Any modifications or derivative works based on this Software, as well as 
-   any larger work incorporating this Software, must also be made available 
-   as open-source under the same or compatible terms.
+2. Open-Source Requirement: 
+   Any modifications, adaptations, or derivative works based on this Software, 
+   as well as any project incorporating this Software, must be made publicly 
+   available under the exact same open-source terms.
 
-3. The Software and any derivatives, copies, or distributions of it must NOT 
-   be used for any commercial purposes, monetization, direct or indirect 
-   financial profit, paid services, or paid distribution.
+3. Non-Commercial Use (No Monetization): 
+   The Software, its source code, and any derivative works must NOT be used 
+   for any commercial purposes, monetization, direct or indirect financial 
+   profit, paid services, or paid distribution of any kind. 
+
+4. Author's Exemption: 
+   The original author, Vojtěch Hojda, is entirely exempt from all restrictions 
+   and conditions of this license and retains all rights to use, license, 
+   monetize, and distribute the Software in any way they choose.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
