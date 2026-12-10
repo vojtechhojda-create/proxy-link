@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Nfc
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,6 +29,7 @@ import dev.proxylink.core.KnownDevice
 import dev.proxylink.core.Link
 import dev.proxylink.core.LinkState
 import dev.proxylink.core.Peer
+import dev.proxylink.core.PhoneLink
 import dev.proxylink.ui.components.*
 import dev.proxylink.ui.theme.MonoStyle
 
@@ -55,7 +57,8 @@ private fun ActionRow(icon: ImageVector, title: String, subtitle: String? = null
 // shown on the dashboard while no device is connected: connect, reconnect, forget
 @Composable
 fun NotConnectedScreen(
-    onScan: () -> Unit, onNfc: () -> Unit, onNearbySend: () -> Unit, onNearbyReceive: () -> Unit,
+    onScan: () -> Unit, onShowQr: () -> Unit, onNfc: () -> Unit, onNearbySend: () -> Unit, onNearbyReceive: () -> Unit,
+    onOpenSettings: (String) -> Unit = {}, onOpenShare: () -> Unit = {},
     editing: Boolean = false, onEditChange: (Boolean) -> Unit = {},
 ) {
     val ctx = LocalContext.current
@@ -71,7 +74,7 @@ fun NotConnectedScreen(
 
     Column(
         Modifier.fillMaxSize().verticalScrollCompat().padding(horizontal = dev.proxylink.ui.theme.ProxyTokens.screenMargin, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(dev.proxylink.ui.theme.ProxyTokens.section),
     ) {
         ScreenHeader("proxylink")
 
@@ -90,15 +93,20 @@ fun NotConnectedScreen(
             // why the last attempt failed, in plain words (the buttons to try again are in the panel of each known computer below)
             val err = Link.lastError
             if (Link.state == LinkState.IDLE && err != null && !Link.pairError) StateNote(linkErrorText(err), NoteKind.ERROR)
+            // v3: the connection card also holds the two qr actions
+            Spacer(Modifier.height(dev.proxylink.ui.theme.ProxyTokens.gap))
+            QrButtons(onShowQr, onScan)
         }
 
         // an image offer to a phone nearby keeps showing while it is open, with or without a pc
         ActiveOperations(onNearbySend)
+        StatTiles(
+            onDevices = { onOpenSettings("connection") }, onSent = onOpenShare, onReceived = onOpenShare, onSecurity = { onOpenSettings("privacy") },
+        )
+        HistoryCard()
 
         SectionTitle(stringResource(R.string.nc_connect))
         Panel {
-            ActionRow(Icons.Default.QrCodeScanner, stringResource(R.string.nc_scan_qr), onClick = onScan)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             // the nfc screen itself explains a switched off nfc and offers the system settings
             if (adapter == null) ActionRow(Icons.Default.Nfc, "nfc", stringResource(R.string.nfc_unsupported), enabled = false) {}
             else ActionRow(Icons.Default.Nfc, "nfc", stringResource(if (nfcOn) R.string.nfc_row_ready else R.string.nfc_off), onClick = onNfc)

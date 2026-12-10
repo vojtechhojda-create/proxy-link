@@ -1,5 +1,6 @@
 package dev.proxylink.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
@@ -72,16 +73,16 @@ private fun Thumb(item: Item) {
 }
 
 @Composable
-fun HistoryRow(item: Item, actions: Boolean) {
+fun HistoryRow(item: Item, actions: Boolean, stateLabel: String? = null) {
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val haptic = rememberHaptic()
     val canCopy = item.kind != "file"
 
     Card(
-        shape = SpojShapes.lg,
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Spoj.colors.card),
-        border = BorderStroke(1.dp, Spoj.colors.outline),
+        border = BorderStroke(0.5.dp, Spoj.colors.outline),
         modifier = Modifier.fillMaxWidth().clickable {
             val u = item.uri
             when {
@@ -117,7 +118,7 @@ fun HistoryRow(item: Item, actions: Boolean) {
                         Text(
                             "${item.from} · " + DateUtils.formatDateTime(
                                 ctx, item.ts, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL,
-                            ) + if (item.size > 0 && item.kind == "file") " · ${fmtSize(item.size)}" else "",
+                            ) + (if (item.size > 0 && item.kind == "file") " · ${fmtSize(item.size)}" else "") + (stateLabel?.let { " · $it" } ?: ""),
                             style = MaterialTheme.typography.bodySmall,
                             color = Spoj.colors.text2,
                             maxLines = 1,

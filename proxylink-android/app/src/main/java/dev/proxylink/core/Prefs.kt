@@ -17,6 +17,7 @@ class Prefs(ctx: Context) {
     private fun migrate() {
         if (sp.getInt("schema", 1) >= SCHEMA) return
         val e = sp.edit()
+        var theme: String? = null   // the theme chosen by an earlier step of this same pass (the editor is not applied yet)
         // 1 -> 2: clipboard send / receive get their own stored value (they followed the old "autosync" switch),
         // users who already kept the clipboard history keep it without the new limits, an unknown image quality goes back to original
         val auto = sp.getBoolean("autosync", true)
@@ -28,10 +29,22 @@ class Prefs(ctx: Context) {
         // moved to the nearest remaining one and the mode follows whether the old theme was light (system colors -> brand, system). old keys ("palette", "dynamic") stay
         if (!sp.contains("theme")) {
             val old = sp.getString("palette", null) ?: "brand"
-            e.putString("theme", LEGACY_THEME[old] ?: "brand")
+            theme = LEGACY_THEME[old] ?: "brand"
+            e.putString("theme", theme)
             // system colors (material you) followed the system light / dark setting, so they become brand + "system"
             val system = sp.getBoolean("dynamic", false)
             e.putString("thememode", if (system) "system" else if (old in LEGACY_LIGHT) "light" else "dark")
+        }
+        // 3 -> 4 (redesign 3.0.0): the built-in themes are brand and mono. brand stays; ocel (the gray-blue accent) becomes mono; navyOrange, granat
+        // and jantar become brand; an imported theme keeps its name. the mode (thememode) is kept. the choices that no longer exist (font, mono font, text size,
+        // density, element size, corner style) go back to their defaults so the new look is not bent by them; old keys of earlier schemas stay
+        if (sp.getInt("schema", 1) < 4) {
+            // the default of the automatic acceptance is off now; whoever already used the app and never touched it keeps the old default (on)
+            if (sp.all.isNotEmpty() && !sp.contains("autoaccept")) e.putBoolean("autoaccept", true)
+            if (sp.all.isNotEmpty()) e.putBoolean("look_notice", true)   // an existing user sees the short notice once
+            val cur = theme ?: sp.getString("theme", null) ?: "brand"
+            e.putString("theme", THEME_V4[cur] ?: cur)   // an imported theme keeps its name (resolve falls back to brand if it is gone)
+            e.remove("font").remove("monofont").remove("textscale").remove("uidensity").remove("elemsize").remove("shape")
         }
         e.putInt("schema", SCHEMA).apply()
     }
@@ -43,7 +56,7 @@ class Prefs(ctx: Context) {
         get() = sp.getString("name", null) ?: Build.MODEL
         set(v) = sp.edit().putString("name", v).apply()
 
-    // appearance: the built-in theme (brand or navyOrange) and its mode (system, light or dark), chosen separately
+    // appearance: the built-in theme (brand or mono) and its mode (system, light or dark), chosen separately
     var palette: String
         get() = sp.getString("theme", null) ?: "brand"
         set(v) = sp.edit().putString("theme", v).apply()
@@ -115,6 +128,15 @@ class Prefs(ctx: Context) {
     var quickPanel: Boolean
         get() = sp.getBoolean("quickpanel", true)
         set(v) = sp.edit().putBoolean("quickpanel", v).apply()
+
+    // the accent of the black-and-white theme: none (default), by state, or one chosen color (see AccentStore); only used with the mono theme
+    var accentMode: String
+        get() = sp.getString("accent_mode", null) ?: "none"
+        set(v) = sp.edit().putString("accent_mode", v).apply()
+
+    var accentColor: String
+        get() = sp.getString("accent_color", null) ?: "green"
+        set(v) = sp.edit().putString("accent_color", v).apply()
 
     // true = launcher icon follows the selected palette (colored), false = original brand icon
     var paletteIcon: Boolean
@@ -199,8 +221,13 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putInt("acceptmax", v).apply()
 
     // true = accept requests from the paired pc without asking
+    // v3.0.0: the one-time notice "the look was changed" for users who had the app before (set by the migration, cleared by the Close button)
+    var lookNoticePending: Boolean
+        get() = sp.getBoolean("look_notice", false)
+        set(v) = sp.edit().putBoolean("look_notice", v).apply()
+
     var autoAccept: Boolean
-        get() = sp.getBoolean("autoaccept", true)
+        get() = sp.getBoolean("autoaccept", false)
         set(v) = sp.edit().putBoolean("autoaccept", v).apply()
 
     // the user disconnected on purpose: no auto connect, also after the app or the phone restarts, until they connect again
@@ -218,9 +245,10 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("autoconnect", true)
         set(v) = sp.edit().putBoolean("autoconnect", v).apply()
 
-    // the music control of the pc (Settings > Music on the pc): off until the user turns it on
+    // the music control of the pc (Settings > Functions > Music on the pc): on by default since 3.0.0 at the request of the author (the system player
+    // shows only while something plays on the pc and the link is up); a phone where the user already chose keeps its choice
     var musicControl: Boolean
-        get() = sp.getBoolean("musicctl", false)
+        get() = sp.getBoolean("musicctl", true)
         set(v) = sp.edit().putBoolean("musicctl", v).apply()
 
     // the explicit permission to play the sound of the pc in this phone (Settings > Music on the pc): off until the user turns it on
@@ -241,6 +269,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("haptics", true)
         set(v) = sp.edit().putBoolean("haptics", v).apply()
 
+    // v3: the share tab is in the navigation (settings > functions switches it)
+    var shareEnabled: Boolean
+        get() = sp.getBoolean("share_enabled", true)
+        set(v) = sp.edit().putBoolean("share_enabled", v).apply()
+
     // pinned sha-256 fingerprint of the pc certificate
     fun pin(peerId: String): String? = sp.getString("p_$peerId", null)
     fun setPin(peerId: String, fp: String) = sp.edit().putString("p_$peerId", fp).apply()
@@ -258,7 +291,7 @@ class Prefs(ctx: Context) {
     }
 
     companion object {
-        const val SCHEMA = 3
+        const val SCHEMA = 4
 
         // the ten earlier themes -> nearest of the two built-in ones (green / teal -> brand, blue / orange / violet / sand -> navyOrange)
         private val LEGACY_THEME = mapOf(
@@ -266,6 +299,7 @@ class Prefs(ctx: Context) {
             "navyOrange" to "navyOrange", "graphite" to "navyOrange", "plum" to "navyOrange", "paper" to "navyOrange", "sand" to "navyOrange",
         )
         private val LEGACY_LIGHT = setOf("paper", "brandLight", "sand", "mint")
+        private val THEME_V4 = mapOf("navyOrange" to "brand", "granat" to "brand", "jantar" to "brand", "ocel" to "mono")
     }
 
     fun remember(id: String, name: String) {

@@ -1,62 +1,36 @@
 package dev.proxylink.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import dev.proxylink.ui.theme.Spoj
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.proxylink.R
-import dev.proxylink.core.Link
-import dev.proxylink.ui.components.NavRow
-import dev.proxylink.ui.components.Panel
+import dev.proxylink.core.AppVersion
+import dev.proxylink.core.AuthPurpose
+import dev.proxylink.core.Biometrics
+import dev.proxylink.ui.components.CategoryCard
 import dev.proxylink.ui.components.ScreenHeader
 import dev.proxylink.ui.components.verticalScrollCompat
 import dev.proxylink.ui.theme.PaletteStore
+import dev.proxylink.ui.theme.ProxyTokens
 
-// top level: the sections, each one page without subpages
+// top level (v3): four equal category cards, each opens one page: functions, appearance, security, about. the pages that were listed here before
+// (language, notifications, connection, phones, music, screen) are reached from the page of the functions
 @Composable
 fun SettingsScreen(onOpen: (String) -> Unit) {
+    val secured = AuthPurpose.entries.any { Biometrics.required(it) }
     Column(
-        Modifier.fillMaxSize().verticalScrollCompat().padding(horizontal = dev.proxylink.ui.theme.ProxyTokens.screenMargin, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxSize().verticalScrollCompat().padding(horizontal = ProxyTokens.screenMargin, vertical = ProxyTokens.gap),
+        verticalArrangement = Arrangement.spacedBy(ProxyTokens.section),
     ) {
         ScreenHeader(stringResource(R.string.settings))
-        // the same eight pages as before, grouped under five captions; a row says what it opens, so it has no icon
-        SettingsGroup(R.string.group_general) {
-            NavRow(stringResource(R.string.title_language)) { onOpen("language") }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            NavRow(stringResource(R.string.title_privacy)) { onOpen("privacy") }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            NavRow(stringResource(R.string.title_notifications)) { onOpen("notifications") }
-        }
-        SettingsGroup(R.string.group_connection) {
-            NavRow(stringResource(R.string.title_connection), "${Link.known.size}") { onOpen("connection") }
-        }
-        SettingsGroup(R.string.group_transfer) {
-            NavRow(stringResource(R.string.title_phones)) { onOpen("phones") }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            NavRow(stringResource(R.string.title_music)) { onOpen("music") }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            NavRow(stringResource(R.string.title_screen)) { onOpen("screen") }
-        }
-        SettingsGroup(R.string.group_look) {
-            NavRow(stringResource(R.string.title_appearance), PaletteStore.current.label) { onOpen("appearance") }
-        }
-        SettingsGroup(R.string.group_about) {
-            NavRow(stringResource(R.string.title_about)) { onOpen("about") }
-        }
-    }
-}
-
-// a small caption over one panel of rows
-@Composable
-private fun SettingsGroup(caption: Int, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(caption), style = MaterialTheme.typography.labelLarge, color = Spoj.colors.text2, modifier = Modifier.padding(start = 4.dp))
-        Panel(content = content)
+        CategoryCard(R.drawable.ic_features, stringResource(R.string.title_features), stringResource(R.string.settings_sum_features)) { onOpen("features") }
+        CategoryCard(R.drawable.ic_appearance, stringResource(R.string.title_appearance), when (PaletteStore.current.name) { "brand" -> stringResource(R.string.set_theme_brand); "mono" -> stringResource(R.string.set_theme_mono); else -> PaletteStore.current.label }) { onOpen("appearance") }
+        CategoryCard(
+            R.drawable.ic_security, stringResource(R.string.title_privacy),
+            stringResource(if (secured) R.string.tile_security_on else R.string.tile_security_off),
+        ) { onOpen("privacy") }
+        CategoryCard(R.drawable.ic_about, stringResource(R.string.title_about), stringResource(R.string.about_version, AppVersion.DISPLAY)) { onOpen("about") }
     }
 }

@@ -29,6 +29,7 @@ fun ProxyLogo(size: Dp, useBrand: Boolean = false) {
     val logo = LocalLogoColors.current
     val tile = if (useBrand) Brand.Tile else logo.tile
     val line = if (useBrand) Brand.Green else logo.line
+    val bar = if (useBrand) Brand.Green else logo.bar
 
     Canvas(Modifier.size(size)) {
         val k = this.size.minDimension / 100f
@@ -50,7 +51,7 @@ fun ProxyLogo(size: Dp, useBrand: Boolean = false) {
             drawPath(left, line, style = st)
             drawPath(right, line, style = st)
             drawRoundRect(
-                color = line,
+                color = bar,
                 topLeft = Offset(39.5f, 47.25f),
                 size = Size(21f, 5.5f),
                 cornerRadius = CornerRadius(1f),

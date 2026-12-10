@@ -25,7 +25,9 @@ tailrec fun Context.findFragmentActivity(): FragmentActivity? = when (this) {
 
 class AuthGuard(private val activity: FragmentActivity?) {
     // runs [action] after the verification the user set up for [purpose] (at once when that purpose needs none)
-    fun run(purpose: AuthPurpose, escapeIfUnavailable: Boolean = false, action: () -> Unit) = Biometrics.guard(activity, purpose, escapeIfUnavailable, action = action)
+    // [onNotDone] runs when the action did not happen (the verification was closed or failed, or the system cannot offer it), so that a control that locked itself can unlock
+    fun run(purpose: AuthPurpose, escapeIfUnavailable: Boolean = false, onNotDone: () -> Unit = {}, action: () -> Unit) =
+        Biometrics.guard(activity, purpose, escapeIfUnavailable, onUnavailable = { Biometrics.unavailableFor = purpose; onNotDone() }, onDenied = onNotDone, action = action)
 }
 
 // usage: val guard = rememberAuthGuard(); guard.run(AuthPurpose.SEND) { ... }. the action runs after the verification the user set up for that purpose

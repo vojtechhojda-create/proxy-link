@@ -4,6 +4,9 @@ import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
@@ -50,7 +53,7 @@ import dev.proxylink.R
 import dev.proxylink.core.SlideGesture
 import dev.proxylink.ui.theme.ProxyTokens
 import dev.proxylink.ui.theme.Spoj
-import dev.proxylink.ui.theme.SpojShapes
+import dev.proxylink.ui.theme.rememberPressShape
 import kotlin.math.roundToInt
 
 // slide to confirm (v3): a track 56 dp high, the handle on the left 64 dp (as wide as high) with an arrow to the right. the label fades with the
@@ -65,15 +68,18 @@ fun ProxySlideAction(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
+    resetKey: Int = 0,   // a change unlocks the control and returns the handle (the action did not happen, e.g. the verification was closed)
 ) {
     val s = Spoj.colors
     val density = LocalDensity.current
     val haptic = rememberHaptic()
     val confirmLabel = stringResource(R.string.slide_confirm_action)
     val thumb = ProxyTokens.slideThumb
-    var dragPx by remember { mutableFloatStateOf(0f) }
-    var done by remember { mutableStateOf(false) }
+    var dragPx by remember(resetKey) { mutableFloatStateOf(0f) }
+    var done by remember(resetKey) { mutableStateOf(false) }
     val busy = done || loading
+    val dragSrc = remember { MutableInteractionSource() }
+    val dragging by dragSrc.collectIsDraggedAsState()
     val active = enabled && !busy
 
     BoxWithConstraints(modifier.fillMaxWidth().height(thumb)) {
@@ -89,12 +95,14 @@ fun ProxySlideAction(
                 onConfirm()
             }
         }
-        val trackShape = SpojShapes.md
+        val trackShape = RoundedCornerShape(ProxyTokens.actionHeight / 2)
+        val thumbShape = rememberPressShape(dragging, thumb)
         Box(
             Modifier.fillMaxWidth().height(thumb)
                 .draggable(
                     orientation = Orientation.Horizontal,
                     enabled = active,
+                    interactionSource = dragSrc,
                     state = rememberDraggableState { delta -> dragPx = (dragPx + delta).coerceIn(0f, travel) },
                     onDragStopped = {
                         if (SlideGesture.isConfirmed(SlideGesture.progress(dragPx, travel))) confirm()
@@ -125,13 +133,13 @@ fun ProxySlideAction(
                 Text(
                     text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     color = if (enabled) s.text else s.disabledText,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
                     modifier = Modifier.padding(horizontal = thumb + 8.dp).graphicsLayer { alpha = SlideGesture.labelAlpha(progress) },
                 )
             }
             Box(
                 Modifier.offset { IntOffset(dragPx.roundToInt(), 0) }.size(thumb)
-                    .clip(trackShape).background(if (enabled) s.accent else s.disabledFill, trackShape),
+                    .clip(thumbShape).background(if (enabled) s.accent else s.disabledFill, thumbShape),
                 contentAlignment = Alignment.Center,
             ) {
                 if (busy) CircularProgressIndicator(Modifier.size(ProxyTokens.iconSize), color = s.onAccent, strokeWidth = 2.dp)

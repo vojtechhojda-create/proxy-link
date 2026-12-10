@@ -39,6 +39,8 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.3.4")
     implementation("androidx.camera:camera-view:1.3.4")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    // makes the QR codes of this app (error correction H, about 30 %, any size the text needs); the old fixed-size maker held 106 bytes at level L only
+    implementation("com.google.zxing:core:3.5.3")
     // BiometricPrompt (system fingerprint / face / screen lock dialog); the app never sees or stores biometric data
     implementation("androidx.biometric:biometric:1.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")

@@ -42,6 +42,7 @@ import dev.proxylink.core.NfcShare
 import dev.proxylink.ui.theme.GlassMode
 import dev.proxylink.ui.theme.GlassStore
 import dev.proxylink.ui.components.*
+import dev.proxylink.ui.theme.Spoj
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -114,6 +115,7 @@ fun ShareConfirm(uris: List<Uri>, text: String?, shortcutId: String?, onDone: ()
     BackHandler(enabled = mode != ShareMode.SHEET) { mode = ShareMode.SHEET }
 
     val guard = rememberAuthGuard()
+    var slideReset by remember { mutableStateOf(0) }
 
     fun send() {
         // a phone nearby: the offer is opened and the nearby screen takes over (nfc or qr hands over the ticket, nothing is sent yet)
@@ -161,14 +163,14 @@ fun ShareConfirm(uris: List<Uri>, text: String?, shortcutId: String?, onDone: ()
     // final spec 9: the sheet rises in 220 ms (translateY); the page in the app does not
     var sheetShown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { sheetShown = true }
-    val sheetRise by androidx.compose.animation.core.animateFloatAsState(if (sheetShown || inApp) 0f else 1f, dev.proxylink.ui.theme.Spoj.anim(220, dev.proxylink.ui.theme.Spoj.Enter), label = "sheetRise")
+    val sheetRise by androidx.compose.animation.core.animateFloatAsState(if (sheetShown || inApp) 0f else 1f, Spoj.anim(220, Spoj.Enter), label = "sheetRise")
     Box(
-        Modifier.fillMaxSize().background(if (inApp) MaterialTheme.colorScheme.background else dev.proxylink.ui.theme.Spoj.colors.scrim),
+        Modifier.fillMaxSize().background(if (inApp) MaterialTheme.colorScheme.background else Spoj.colors.scrim),
         contentAlignment = if (inApp) Alignment.TopCenter else Alignment.BottomCenter,
     ) {
         Surface(
             shape = sheetShape,
-            color = if (inApp) MaterialTheme.colorScheme.background else dev.proxylink.ui.theme.Spoj.colors.raised,
+            color = if (inApp) MaterialTheme.colorScheme.background else Spoj.colors.raised,
             modifier = if (inApp) Modifier.fillMaxSize() else Modifier.fillMaxWidth().graphicsLayer { translationY = sheetRise * size.height },
         ) {
             Column(
@@ -188,20 +190,8 @@ fun ShareConfirm(uris: List<Uri>, text: String?, shortcutId: String?, onDone: ()
                 }
                 Text(stringResource(R.string.share_confirm_title), style = MaterialTheme.typography.titleLarge)
 
-                // what is going to be sent
-                Panel {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (uris.isNotEmpty()) { UriThumb(uris.first()); Spacer(Modifier.width(12.dp)) }
-                        Text(
-                            if (uris.isNotEmpty()) {
-                                if (uris.size == 1) names[0] else stringResource(R.string.share_files_count, uris.size) + ": " + names.first()
-                            } else text.orEmpty(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+                // what is going to be sent (v3: the preview of every kind of item)
+                SharePreview(uris, text)
 
                 // where it is going: the chosen target, its state and the way to change it
                 Panel {
@@ -261,7 +251,15 @@ fun ShareConfirm(uris: List<Uri>, text: String?, shortcutId: String?, onDone: ()
                     )
                 }
 
-                AdaptiveButtons {
+                if (!isNearby && uris.isNotEmpty()) {
+                    // v3: sending files is confirmed by sliding; when the verification is closed the control unlocks again
+                    ProxySlideAction(
+                        text = stringResource(R.string.share_send),
+                        onConfirm = { guard.run(AuthPurpose.SEND, onNotDone = { slideReset++ }) { send() } },
+                        enabled = canSend, resetKey = slideReset,
+                    )
+                    AppOutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) }
+                } else AdaptiveButtons {
                     AppButton(onClick = { guard.run(AuthPurpose.SEND) { send() } }, enabled = canSend) { Text(stringResource(if (isNearby) R.string.share_continue else R.string.share_send)) }
                     AppOutlinedButton(onClick = onDone) { Text(stringResource(R.string.cancel)) }
                 }

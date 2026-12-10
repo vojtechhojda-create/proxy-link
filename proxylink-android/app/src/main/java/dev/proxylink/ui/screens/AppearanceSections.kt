@@ -1,5 +1,19 @@
 package dev.proxylink.ui.screens
 
+import dev.proxylink.ui.theme.Spoj
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.selection.selectableGroup
+import dev.proxylink.ui.theme.AccentStore
+import dev.proxylink.ui.theme.AccentMode
+import dev.proxylink.ui.theme.AccentColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,160 +49,42 @@ private fun syncIcon(ctx: android.content.Context) = LauncherIcon.apply(ctx, Lin
 @Composable
 fun AppearanceSection(onBack: () -> Unit) {
     val ctx = LocalContext.current
-    var confirmReset by remember { mutableStateOf(false) }
-    var iconByPalette by remember { mutableStateOf(Link.prefs.paletteIcon) }
-
     SubScreen(stringResource(R.string.title_appearance), onBack) {
-        // the dashboard tiles are edited here and only here
-        DashboardLayoutFiles()
-
-        // ---- theme and mode: dark / light / system is its own choice, not a part of the theme ----
-        val dark = PaletteStore.mode.isDark(androidx.compose.foundation.isSystemInDarkTheme())
-        val themes = Palettes.all + CustomThemes.items.map { it.toPalette() }
-        Panel(title = stringResource(R.string.look_group_theme)) {
-            DropdownRow(
-                stringResource(R.string.look_theme), themes.map { it.label }, themes.indexOfFirst { it.name == PaletteStore.current.name }.coerceAtLeast(0),
-                onSelect = { i ->
-                    val p = themes[i]
-                    PaletteStore.select(p); Link.prefs.palette = p.name
-                    // an imported theme may carry corners and density (fixed values only); they are applied like the user had chosen them
-                    CustomThemes.items.firstOrNull { it.paletteName == p.name }?.let { t ->
-                        ShapeStyle.entries.firstOrNull { it.key == t.corners }?.let { ShapeStore.select(it); Link.prefs.shape = it.key }
-                        UiDensity.entries.firstOrNull { it.key == t.density }?.let { UiStore.selectDensity(it); Link.prefs.uiDensity = it.key }
-                    }
-                    Widgets.updateAll(ctx); syncIcon(ctx)
-                },
-            )
-            DropdownRow(
-                stringResource(R.string.mode_title),
-                ThemeMode.entries.map { m -> stringResource(when (m) { ThemeMode.SYSTEM -> R.string.mode_system; ThemeMode.LIGHT -> R.string.mode_light; ThemeMode.DARK -> R.string.mode_dark }) },
-                ThemeMode.entries.indexOf(PaletteStore.mode),
-                onSelect = { i -> val m = ThemeMode.entries[i]; PaletteStore.selectMode(m); Link.prefs.themeMode = m.key; Widgets.updateAll(ctx) },
-            )
-            SwitchRow(stringResource(R.string.icon_by_palette), iconByPalette) {
-                iconByPalette = it; Link.prefs.paletteIcon = it; syncIcon(ctx)
-            }
-            Spacer(Modifier.height(8.dp))
-            Surface(color = MaterialTheme.colorScheme.background, shape = MaterialTheme.shapes.medium, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) { MiniPreview() }
+        // v3.0.0: two themes (brand, black and white) and the mode. nothing else: no fonts, corners, density, backgrounds or icon switching
+        val themes = Palettes.all
+        Panel {
+            SegmentedChoice(
+                stringResource(R.string.set_theme_title),
+                listOf(stringResource(R.string.set_theme_brand), stringResource(R.string.set_theme_mono)),
+                themes.indexOfFirst { it.name == PaletteStore.current.name }.coerceAtLeast(0),
+            ) { i -> val p = themes[i]; PaletteStore.select(p); Link.prefs.palette = p.name; Widgets.updateAll(ctx) }
+            val modes = listOf(ThemeMode.DARK, ThemeMode.LIGHT, ThemeMode.SYSTEM)
+            SegmentedChoice(
+                stringResource(R.string.set_mode_title),
+                listOf(stringResource(R.string.set_mode_dark), stringResource(R.string.set_mode_light), stringResource(R.string.set_mode_system)),
+                modes.indexOf(PaletteStore.mode).coerceAtLeast(0),
+            ) { i -> val m = modes[i]; PaletteStore.selectMode(m); Link.prefs.themeMode = m.key; Widgets.updateAll(ctx) }
         }
-
-        // ---- background and glass: choices only, the details can come from a theme file ----
-        Panel(title = stringResource(R.string.bg_group)) {
-            DropdownRow(
-                stringResource(R.string.bg_title),
-                listOf(stringResource(R.string.bg_type_solid), stringResource(R.string.bg_type_gradient)),
-                BackgroundType.entries.indexOf(BackgroundStore.type),
-                onSelect = { i -> val t = BackgroundType.entries[i]; BackgroundStore.selectType(t); Link.prefs.bgType = t.key },
-            )
-            if (BackgroundStore.type == BackgroundType.GRADIENT) {
-                DropdownRow(
-                    stringResource(R.string.bg_colors_title),
-                    listOf(stringResource(R.string.bg_colors_theme), stringResource(R.string.bg_colors_primary), stringResource(R.string.bg_colors_secondary)),
-                    BackgroundColors.entries.indexOf(BackgroundStore.colors),
-                    onSelect = { i -> val c = BackgroundColors.entries[i]; BackgroundStore.selectColors(c); Link.prefs.bgColors = c.key },
-                )
+        // the accent exists only in the black-and-white theme: none (default), by the state of the link, or one chosen color. red is not offered
+        if (PaletteStore.current.name == "mono") {
+            Panel {
+                val accentModes = AccentMode.entries
                 SegmentedChoice(
-                    stringResource(R.string.bg_intensity),
-                    listOf(R.string.bg_i_1, R.string.bg_i_2, R.string.bg_i_3, R.string.bg_i_4).map { stringResource(it) },
-                    BackgroundStore.intensity,
-                ) { BackgroundStore.selectIntensity(it); Link.prefs.bgIntensity = it }
-                SwitchRow(stringResource(R.string.bg_animate), BackgroundStore.animate) { BackgroundStore.selectAnimate(it); Link.prefs.bgAnimate = it }
+                    stringResource(R.string.set_accent_title),
+                    listOf(stringResource(R.string.set_accent_none), stringResource(R.string.set_accent_state), stringResource(R.string.set_accent_color)),
+                    accentModes.indexOf(AccentStore.mode).coerceAtLeast(0),
+                ) { i -> AccentStore.select(accentModes[i], Link.prefs) }
+                if (AccentStore.mode == AccentMode.COLOR) AccentColorRow()
             }
-            // the glass quality choice is gone from the UI: the final look has no glass, blur or lens. stored values and the glass_frame /
-            // glass_button fields of theme files stay untouched (compatibility); nothing here changes them any more
         }
-
-        // ---- font and text ----
-        Panel(title = stringResource(R.string.look_group_text)) {
-            val fonts = AppFont.entries
-            val fontPreviewStyle = MaterialTheme.typography.bodyLarge
-            DropdownRow(
-                stringResource(R.string.look_font),
-                fonts.map { f -> if (f == AppFont.SYSTEM) stringResource(R.string.font_system) else f.label },
-                fonts.indexOf(FontStore.current),
-                onSelect = { i -> FontStore.select(fonts[i]); Link.prefs.font = fonts[i].key },
-                itemStyle = { i -> fontPreviewStyle.copy(fontFamily = fonts[i].pair().body) },
-            )
-            SegmentedChoice(
-                stringResource(R.string.font_size_title), TextScales.map { "$it %" }, TextScales.indexOf(UiStore.textScale),
-            ) { UiStore.selectTextScale(TextScales[it]); Link.prefs.textScale = TextScales[it] }
-            DropdownRow(
-                stringResource(R.string.font_mono_title),
-                MonoFont.entries.map { m -> stringResource(if (m == MonoFont.BUNDLED) R.string.mono_bundled else R.string.mono_system) },
-                MonoFont.entries.indexOf(UiStore.mono),
-                onSelect = { i -> val m = MonoFont.entries[i]; UiStore.selectMono(m); Link.prefs.monoFont = m.key },
-                itemStyle = { i -> MonoStyle.copy(fontFamily = if (MonoFont.entries[i] == MonoFont.SYSTEM) FontFamily.Monospace else MonoFamily) },
-            )
-        }
-
-        // ---- interface look: corners, density, element size. every one is a segmented choice with named values ----
-        Panel(title = stringResource(R.string.look_ui)) {
-            val shapes = ShapeStyle.entries
-            SegmentedChoice(
-                stringResource(R.string.shape_title),
-                shapes.map { stringResource(when (it) { ShapeStyle.SQUARE -> R.string.shape_square; ShapeStyle.DEFAULT -> R.string.shape_default; ShapeStyle.ROUND -> R.string.shape_round }) },
-                shapes.indexOf(ShapeStore.current),
-            ) { ShapeStore.select(shapes[it]); Link.prefs.shape = shapes[it].key }
-            val densities = UiDensity.entries
-            SegmentedChoice(
-                stringResource(R.string.density_title),
-                densities.map { stringResource(when (it) { UiDensity.COMPACT -> R.string.density_compact; UiDensity.DEFAULT -> R.string.density_default; UiDensity.COMFORTABLE -> R.string.density_comfortable }) },
-                densities.indexOf(UiStore.density),
-            ) { UiStore.selectDensity(densities[it]); Link.prefs.uiDensity = densities[it].key }
-            val sizes = ElementSize.entries
-            SegmentedChoice(
-                stringResource(R.string.size_title),
-                sizes.map { stringResource(when (it) { ElementSize.SMALL -> R.string.size_small; ElementSize.DEFAULT -> R.string.size_default; ElementSize.LARGE -> R.string.size_large }) },
-                sizes.indexOf(UiStore.size),
-            ) { UiStore.selectSize(sizes[it]); Link.prefs.elementSize = sizes[it].key }
-        }
-        // animations are not a switch of the app: they follow the system setting "remove animations"
-
-        // imported json themes: import, list, preview, delete
-        AddonsBlock()
-
-        AppOutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.reset_look)) }
-    }
-
-    if (confirmReset) {
-        AppDialog(
-            onDismissRequest = { confirmReset = false },
-            title = { Text(stringResource(R.string.reset_look_title)) },
-            text = { Text(stringResource(R.string.reset_look_text)) },
-            confirmButton = {
-                AppTextButton(onClick = {
-                    PaletteStore.select(Palettes.brand); Link.prefs.palette = Palettes.brand.name
-                    PaletteStore.selectMode(ThemeMode.DARK); Link.prefs.themeMode = ThemeMode.DARK.key
-                    FontStore.load("default"); Link.prefs.font = "default"
-                    ShapeStore.load("default"); Link.prefs.shape = "default"
-                    UiStore.selectTextScale(100); Link.prefs.textScale = 100
-                    UiStore.selectDensity(UiDensity.DEFAULT); Link.prefs.uiDensity = UiDensity.DEFAULT.key
-                    UiStore.selectSize(ElementSize.DEFAULT); Link.prefs.elementSize = ElementSize.DEFAULT.key
-                    UiStore.selectMono(MonoFont.BUNDLED); Link.prefs.monoFont = MonoFont.BUNDLED.key
-                    Link.prefs.paletteIcon = false; iconByPalette = false
-                    BackgroundStore.selectType(BackgroundType.GRADIENT); Link.prefs.bgType = "gradient"
-                    BackgroundStore.selectColors(BackgroundColors.THEME); Link.prefs.bgColors = "theme"
-                    BackgroundStore.selectIntensity(1); Link.prefs.bgIntensity = 1
-                    BackgroundStore.selectAnimate(false); Link.prefs.bgAnimate = false
-                    Widgets.updateAll(ctx)
-                    syncIcon(ctx)
-                    confirmReset = false
-                }) { Text(stringResource(R.string.reset_look_confirm)) }
-            },
-            dismissButton = { AppTextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
-        )
     }
 }
 
-
-
-
-// a theme drawn small in one of its two variants, whatever theme is in use. nothing in it is a control
 @Composable
 fun ThemePreview(palette: Palette, dark: Boolean) {
     val v = palette.variant(dark)
     MaterialTheme(colorScheme = v.scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
-        CompositionLocalProvider(LocalLogoColors provides LogoColors(v.logoTile, v.logoLine)) {
+        CompositionLocalProvider(LocalLogoColors provides LogoColors(v.logoTile, v.logoLine, v.logoBar)) {
             Surface(color = MaterialTheme.colorScheme.background, shape = MaterialTheme.shapes.medium, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) { MiniPreview() }
         }
     }
@@ -230,3 +126,24 @@ private fun MiniPreview() {
     }
 }
 
+
+// the four colors of the accent as round swatches; the chosen one has a ring. the name of each is its description for the screen reader
+@Composable
+private fun AccentColorRow() {
+    val names = mapOf(
+        AccentColor.GREEN to stringResource(R.string.set_color_green), AccentColor.ORANGE to stringResource(R.string.set_color_orange),
+        AccentColor.BLUE to stringResource(R.string.set_color_blue), AccentColor.PURPLE to stringResource(R.string.set_color_purple),
+    )
+    val s = Spoj.colors
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        AccentColor.entries.forEach { c ->
+            val on = AccentStore.color == c
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).background(c.color, CircleShape)
+                    .border(if (on) 2.dp else 0.5.dp, if (on) s.text else s.outlineStrong, CircleShape)
+                    .selectable(selected = on, role = Role.RadioButton, onClick = { AccentStore.select(c, Link.prefs) })
+                    .semantics { contentDescription = names.getValue(c) },
+            )
+        }
+    }
+}

@@ -2,6 +2,8 @@ package dev.proxylink.ui.components
 
 import android.content.Context
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +49,7 @@ fun DeviceHeader() {
                     style = MaterialTheme.typography.bodySmall, color = LocalSuccessColor.current.takeIf { it != Color.Unspecified } ?: MaterialTheme.colorScheme.primary,
                 )
             }
-            AppTextButton(onClick = { Link.disconnect() }) { Text(stringResource(R.string.disconnect)) }
+            ProxyActionButton(Icons.Rounded.LinkOff, stringResource(R.string.disconnect), onClick = { Link.disconnect() }, size = ProxyButtonSize.SMALL)
         }
         if (Link.others.isNotEmpty()) {
             Text(

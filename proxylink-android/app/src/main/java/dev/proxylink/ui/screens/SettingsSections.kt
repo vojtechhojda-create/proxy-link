@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.res.stringResource
@@ -81,14 +82,13 @@ import dev.proxylink.ui.theme.pair
 // clipboard), language, security, notifications, about
 @Composable
 fun SettingsSection(section: String, onBack: () -> Unit, onScan: () -> Unit, onOpen: (String) -> Unit) {
+    // v3.0.0: four pages (features, appearance, security, about). "connection" (devices, name, hotspot network) is reached from the security page and
+    // from the hotspot card of the dashboard, "phones" from the one-time code tile; neither is listed in the settings
     when (section) {
         "appearance" -> AppearanceSection(onBack)
         "connection" -> ConnectionPairingSection(onBack, onScan)
-        "language" -> LanguageSection(onBack)
-        "privacy" -> PrivacySection(onBack)
-        "notifications" -> NotificationsSection(onBack)
-        "music" -> MusicSection(onBack)
-        "screen" -> ScreenSection(onBack)
+        "privacy" -> PrivacySection(onBack, onOpen)
+        "features" -> FeaturesSection(onBack)
         "phones" -> PhonesSection(onBack, onScan)
         else -> AboutSection(onBack)
     }
@@ -100,8 +100,6 @@ private fun ConnectionPairingSection(onBack: () -> Unit, onScan: () -> Unit) {
     SubScreen(stringResource(R.string.title_connection), onBack) {
         DevicesBlock(onScan)
         ConnectionBlock()
-        SectionTitle(stringResource(R.string.title_transfers))
-        TransfersBlock()
     }
 }
 
@@ -109,6 +107,7 @@ private fun ConnectionPairingSection(onBack: () -> Unit, onScan: () -> Unit) {
 private fun DevicesBlock(onScan: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var forgetting by remember { mutableStateOf<KnownDevice?>(null) }
+    var forgetReset by remember { mutableStateOf(0) }
     var switching by remember { mutableStateOf<KnownDevice?>(null) }
     val ctx = LocalContext.current
     val guard = rememberAuthGuard()
@@ -189,13 +188,18 @@ private fun DevicesBlock(onScan: () -> Unit) {
         AppDialog(
             onDismissRequest = { forgetting = null },
             title = { Text(stringResource(R.string.forget_device_title, d.name)) },
-            text = { Text(stringResource(R.string.forget_device_text)) },
-            confirmButton = {
-                AppTextButton(onClick = {
-                    // forgetting a paired device is a change of security: verified first when the user switched that on
-                    guard.run(AuthPurpose.SECURITY_CHANGE) { Link.forget(d.id); forgetting = null; open = null }
-                }) { Text(stringResource(R.string.forget)) }
+            text = {
+                Column {
+                    Text(stringResource(R.string.forget_device_text))
+                    // v3: unpairing is confirmed by sliding; it is a change of security, so it is verified first when the user switched that on
+                    ProxySlideAction(
+                        text = stringResource(R.string.forget),
+                        onConfirm = { guard.run(AuthPurpose.SECURITY_CHANGE, onNotDone = { forgetReset++ }) { Link.forget(d.id); forgetting = null; open = null } },
+                        modifier = Modifier.padding(top = 16.dp), resetKey = forgetReset,
+                    )
+                }
             },
+            confirmButton = {},
             dismissButton = { AppTextButton(onClick = { forgetting = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
@@ -551,64 +555,19 @@ private fun WidgetsPanel() {
 }
 
 @Composable
-private fun PrivacySection(onBack: () -> Unit) {
-    val ctx = LocalContext.current
+private fun PrivacySection(onBack: () -> Unit, onOpen: (String) -> Unit) {
     var forgetAll by remember { mutableStateOf(false) }
+    var forgetAllReset by remember { mutableStateOf(0) }
     val guard = rememberAuthGuard()
-    val tick = rememberSystemTick()
-    fun granted(p: String) = tick >= 0 && ctx.checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED
-    val notif = tick >= 0 && ctx.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
-    val batt = tick >= 0 && ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
 
+    // v3.0.0: the biometric checks, the fingerprint of this device, the SHA-256 check of a file. the paired devices (with the device name and the
+    // network of the hotspot) are one row away, so they can still be forgotten
     SubScreen(stringResource(R.string.title_privacy), onBack) {
-        SecurityTestPanel()
         AuthPanel(guard)
-        Panel {
-            Text(stringResource(R.string.connections), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.connections_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         AppSignaturePanel()
-        Panel {
-            Text(stringResource(R.string.permissions), style = MaterialTheme.typography.titleMedium)
-            listOf(
-                stringResource(R.string.notifications) to notif,
-                stringResource(R.string.perm_camera) to granted(Manifest.permission.CAMERA),
-                stringResource(R.string.perm_nearby) to granted(Manifest.permission.NEARBY_WIFI_DEVICES),
-                stringResource(R.string.perm_location) to granted(Manifest.permission.ACCESS_FINE_LOCATION),
-                stringResource(R.string.perm_battery) to batt,
-            ).forEach { (n, ok) ->
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                    Text(n, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    Text(
-                        stringResource(if (ok) R.string.granted else R.string.not_granted),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            AppOutlinedButton(onClick = {
-                ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
-            }) { Text(stringResource(R.string.app_settings)) }
-        }
-
-        // the file hash tool: one block of this page, not a page of its own
         SectionTitle(stringResource(R.string.title_hash))
         HashTool()
-
-        // what the app checks and what it does not, in four short lines (each one is backed by the code)
-        Panel {
-            listOf(R.string.sec_short_1, R.string.sec_short_2, R.string.sec_short_3, R.string.sec_short_4).forEachIndexed { i, line ->
-                Text(
-                    stringResource(line), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = if (i == 0) 0.dp else 6.dp),
-                )
-            }
-        }
+        CategoryCard(R.drawable.ic_link, stringResource(R.string.set_devices_title), stringResource(R.string.set_devices_sub)) { onOpen("connection") }
         if (Link.known.isNotEmpty()) {
             AppOutlinedButton(onClick = { forgetAll = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.forget_all)) }
         }
@@ -618,10 +577,17 @@ private fun PrivacySection(onBack: () -> Unit) {
         AppDialog(
             onDismissRequest = { forgetAll = false },
             title = { Text(stringResource(R.string.forget_all_title)) },
-            text = { Text(stringResource(R.string.forget_all_text)) },
-            confirmButton = {
-                AppTextButton(onClick = { guard.run(AuthPurpose.SECURITY_CHANGE) { Link.known.toList().forEach { Link.forget(it.id) }; forgetAll = false } }) { Text(stringResource(R.string.forget)) }
+            text = {
+                Column {
+                    Text(stringResource(R.string.forget_all_text))
+                    ProxySlideAction(
+                        text = stringResource(R.string.forget),
+                        onConfirm = { guard.run(AuthPurpose.SECURITY_CHANGE, onNotDone = { forgetAllReset++ }) { Link.known.toList().forEach { Link.forget(it.id) }; forgetAll = false } },
+                        modifier = Modifier.padding(top = 16.dp), resetKey = forgetAllReset,
+                    )
+                }
             },
+            confirmButton = {},
             dismissButton = { AppTextButton(onClick = { forgetAll = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
@@ -707,36 +673,91 @@ private fun AuthPanel(guard: AuthGuard) {
 // about: what the project is for, who made it, the version, the licenses, and the diagnostics text for support (on request only)
 @Composable
 private fun AboutSection(onBack: () -> Unit) {
-    val ctx = LocalContext.current
-    val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }
-    // the screen "about" is not redesigned: LegacyLook gives it the old type scale and corners and the old panels, buttons and header
-    LegacyLook { SubScreen(stringResource(R.string.title_about), onBack) {
+    val version = dev.proxylink.core.AppVersion.DISPLAY
+    // v3.0.0: the version, the license, the text about security and privacy
+    SubScreen(stringResource(R.string.title_about), onBack) {
         Panel {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProxyLogo(size = 40.dp)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("proxylink", style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.dash_app_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.about_version, version), style = monoStyle().copy(fontSize = 12.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.about_goal), style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.by_author), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                stringResource(R.string.about_instagram),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.spojClickable(role = Role.Button) {
-                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/proxylink.app"))) }
-                }.heightIn(min = 32.dp),
-            )
         }
         VersionPanel(version)
         LicensesPanel()
-        DiagnosticsButton(version)
-    } }
+        Panel {
+            listOf(R.string.sec_short_1, R.string.sec_short_2, R.string.sec_short_3, R.string.sec_short_4).forEachIndexed { i, line ->
+                Text(
+                    stringResource(line), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = if (i == 0) 0.dp else 6.dp),
+                )
+            }
+        }
+    }
+}
+
+// v3.0.0: the page of the features. automatic acceptance from paired devices (off by default; switching it on lowers a protection, so it is verified),
+// its size limit, and the clipboard sync. there is no switch for nearby sharing (Bluetooth + a temporary hotspot): it is not built, and a switch that
+// does nothing is not shown
+@Composable
+private fun FeaturesSection(onBack: () -> Unit) {
+    var accept by remember { mutableStateOf(Link.prefs.autoAccept) }
+    var acceptMax by remember { mutableIntStateOf(Link.prefs.autoAcceptMaxMb) }
+    var clip by remember { mutableStateOf(Link.clipEnabled) }
+    val guard = rememberAuthGuard()
+    SubScreen(stringResource(R.string.title_features), onBack) {
+        Panel {
+            SwitchRow(stringResource(R.string.set_accept_paired), accept) { on ->
+                if (on) guard.run(AuthPurpose.SECURITY_CHANGE) { accept = true; Link.prefs.autoAccept = true } else { accept = false; Link.prefs.autoAccept = false }
+            }
+            if (accept) {
+                LimitSlider(
+                    stringResource(R.string.set_accept_limit),
+                    listOf(10 to stringResource(R.string.mb_value, 10), 100 to stringResource(R.string.mb_value, 100),
+                        1000 to stringResource(R.string.mb_value, 1000), 0 to stringResource(R.string.limit_none)),
+                    acceptMax,
+                ) { v -> guard.run(AuthPurpose.SECURITY_CHANGE) { acceptMax = v; Link.prefs.autoAcceptMaxMb = v } }
+            }
+        }
+        Panel { SwitchRow(stringResource(R.string.set_clip), clip) { clip = it; Link.changeClipEnabled(it) } }
+    }
+}
+
+// a sample of every state of the bottom panel with sample data (nothing is sent or received). it is also the way to look at the panel on a device
+@Composable
+private fun PanelDemoPanel() {
+    val ctx = LocalContext.current
+    fun sample(kind: PanelKind): PanelContent {
+        val details = listOf(
+            ctx.getString(R.string.demo_label_name) to "ukazka.jpg",
+            ctx.getString(R.string.demo_label_size) to "2,4 MB",
+            ctx.getString(R.string.demo_label_from) to ctx.getString(R.string.demo_device),
+        )
+        val close = ctx.getString(if (kind == PanelKind.REQUEST) R.string.panel_reject else R.string.panel_close)
+        return when (kind) {
+            PanelKind.REQUEST -> PanelContent(kind, ctx.getString(R.string.demo_request_title), ctx.getString(R.string.demo_request_msg), close, {}, details,
+                primaryLabel = ctx.getString(R.string.panel_accept), onPrimary = {}, secondaryLabel = ctx.getString(R.string.panel_reject), onSecondary = {})
+            PanelKind.WARNING -> PanelContent(kind, ctx.getString(R.string.demo_warning_title), ctx.getString(R.string.demo_warning_msg), close, {}, details,
+                primaryLabel = ctx.getString(R.string.panel_accept_anyway), onPrimary = {}, slideToConfirm = true)
+            PanelKind.FAILED -> PanelContent(kind, ctx.getString(R.string.demo_failed_title), ctx.getString(R.string.demo_failed_msg), close, {})
+            PanelKind.SUCCESS -> PanelContent(kind, ctx.getString(R.string.demo_success_title), ctx.getString(R.string.demo_success_msg), close, {})
+            PanelKind.EXPIRED -> PanelContent(kind, ctx.getString(R.string.demo_expired_title), ctx.getString(R.string.demo_expired_msg), close, {})
+        }
+    }
+    Panel {
+        Text(stringResource(R.string.demo_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.demo_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
+        listOf(
+            PanelKind.REQUEST to R.string.panel_kind_request, PanelKind.WARNING to R.string.panel_kind_warning, PanelKind.FAILED to R.string.panel_kind_failed,
+            PanelKind.SUCCESS to R.string.panel_kind_success, PanelKind.EXPIRED to R.string.panel_kind_expired,
+        ).forEach { (kind, label) ->
+            AppOutlinedButton(onClick = { ProxyPanel.show(sample(kind)) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
+        }
+    }
 }
 
 // the notices that have to travel with the app: the font licenses (full texts are in licenses/ in the source) and the open source
@@ -745,8 +766,10 @@ private fun AboutSection(onBack: () -> Unit) {
 private fun LicensesPanel() {
     var open by rememberSaveable { mutableStateOf(false) }
     Panel {
+        Text(stringResource(R.string.licenses_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.set_license_project), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
         Row(Modifier.fillMaxWidth().spojClickable(role = Role.Button) { open = !open }, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.licenses_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.set_license_third), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(stringResource(if (open) R.string.hide else R.string.show), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
         }
         AnimatedVisibility(open) {

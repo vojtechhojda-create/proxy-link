@@ -18,9 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -146,7 +148,8 @@ fun NfcSendScreen(onClose: () -> Unit) {
     }
 }
 
-// the qr code as black modules on a white square with a quiet zone, whatever the theme: scanners need that contrast
+// the qr code as black dots on a white square with a quiet zone, whatever the theme: scanners need that contrast. the data modules are round dots (84 % of the cell), the
+// three corner marks are rounded squares (a ring and a block), so the code stays easy to find; the error correction is level H (about 30 %)
 @Composable
 fun QrView(text: String) {
     val modules = remember(text) { QrCode.encode(text) } ?: return
@@ -154,10 +157,18 @@ fun QrView(text: String) {
     val shape = RoundedCornerShape(28.dp)
     Box(Modifier.fillMaxWidth(0.86f).widthIn(max = 340.dp).aspectRatio(1f).clip(shape).background(Color.White, shape)) {
         Canvas(Modifier.fillMaxSize().semantics { contentDescription = desc }) {
-            val n = QrCode.SIZE + 8
-            val cell = size.minDimension / n
-            for (y in 0 until QrCode.SIZE) for (x in 0 until QrCode.SIZE) {
-                if (modules[y][x]) drawRect(Color.Black, Offset((x + 4) * cell, (y + 4) * cell), Size(cell + 0.5f, cell + 0.5f))
+            val count = modules.size
+            val cell = size.minDimension / (count + 8)
+            val origin = 4 * cell
+            fun inMark(x: Int, y: Int) = (x < 7 && y < 7) || (x >= count - 7 && y < 7) || (x < 7 && y >= count - 7)
+            for (y in 0 until count) for (x in 0 until count) {
+                if (modules[y][x] && !inMark(x, y)) drawCircle(Color.Black, radius = cell * 0.42f, center = Offset(origin + (x + 0.5f) * cell, origin + (y + 0.5f) * cell))
+            }
+            for ((mx, my) in listOf(0 to 0, count - 7 to 0, 0 to count - 7)) {
+                val left = origin + mx * cell
+                val top = origin + my * cell
+                drawRoundRect(Color.Black, Offset(left + cell / 2, top + cell / 2), Size(6 * cell, 6 * cell), CornerRadius(cell * 1.8f), Stroke(cell))
+                drawRoundRect(Color.Black, Offset(left + 2 * cell, top + 2 * cell), Size(3 * cell, 3 * cell), CornerRadius(cell))
             }
         }
         // the logo sits in the empty corner of the quiet zone (outside the modules), so it never covers the code

@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 // Visual spec "Clanek" (final): the named color tokens of section 3. Components read ONLY these (no hex in components). The built-in theme "brand"
-// supplies the fixed values of 3.1 / 3.2; every other theme (navyOrange, user themes) gets them from deriveSpojColors (3.3), the one place where
+// supplies the fixed values of 3.1 / 3.2; every other theme (user themes, mono light) gets them from deriveSpojColors (3.3), the one place where
 // colors are computed from a theme.
 @Immutable
 class SpojColors(
@@ -46,34 +46,51 @@ object Spoj {
         if (MotionStore.active) tween(ms, easing = easing) else snap()
 }
 
-// built-in values of 3.1 (dark) and 3.2 (light)
+// built-in values: Brand (dark, light) and Monochrome (dark) of the spec "redesign UI 3.0.0". what the spec does not name (raised surfaces, accent
+// container, pressed and edge colors, destructive, scrim) keeps the earlier values or is derived from the named ones
 object SpojBuiltIn {
     private fun c(hex: Long) = Color(0xFF000000 or hex)
     val dark = SpojColors(
         dark = true,
-        bg = c(0x111A2E), inset = c(0x0C1424), card = c(0x1D2A44), raised = c(0x263655), raisedHigh = c(0x31456B),
-        text = c(0xF1F5F9), text2 = c(0xBFCADD), text3 = c(0x9AA8C0),
-        outline = c(0x35496E), outlineStrong = c(0x62759A), outlineControl = c(0x7083A3),
+        bg = c(0x111827), inset = c(0x111827), card = c(0x1F2937), raised = c(0x1F2937), raisedHigh = c(0x374151),
+        text = c(0xF9FAFB), text2 = c(0x9CA3AF), text3 = c(0x9CA3AF),
+        outline = c(0x374151), outlineStrong = c(0x4B5563), outlineControl = c(0x4B5563),
         accent = c(0x22C55E), accentUi = c(0x22C55E), accentPressed = c(0x16A34A), accentEdge = c(0x15803D), onAccent = c(0x052E16),
-        accentText = c(0x86EFAC), accentContainer = c(0x1B3B33), accentContainerActive = c(0x24503F),
-        plate = c(0x0C1424), onPlate = c(0x22C55E), track = c(0x7083A3), thumbOn = c(0x052E16), thumbOnIcon = c(0x22C55E), focusRing = c(0x86EFAC),
+        accentText = c(0x4ADE80), accentContainer = c(0x374151), accentContainerActive = c(0x4B5563),
+        plate = c(0x111827), onPlate = c(0x22C55E), track = c(0x4B5563), thumbOn = c(0x052E16), thumbOnIcon = c(0x22C55E), focusRing = c(0x4ADE80),
         info = c(0x60A5FA), warning = c(0xFBBF24), error = c(0xF87171), errorContainer = c(0x40222F), errorOutline = c(0x5B2A38),
         destructiveFill = c(0xDC2626), destructivePressed = c(0xB91C1C), destructiveEdge = c(0x991B1B), onDestructive = c(0xFFFFFF),
-        disabledFill = c(0x31456B), disabledText = c(0x8D9BB3), scrim = Color(0x8F000000), shadow = Color.Black,
+        disabledFill = c(0x1F2937), disabledText = c(0x6B7280), scrim = Color(0x8F000000), shadow = Color.Black,
     )
     val light = SpojColors(
         dark = false,
-        bg = c(0xF4F7FB), inset = c(0xF1F5F9), card = c(0xFFFFFF), raised = c(0xEAF0F8), raisedHigh = c(0xDCE5F1),
-        text = c(0x111827), text2 = c(0x475569), text3 = c(0x5B6B82),
-        outline = c(0xD5DEEA), outlineStrong = c(0x7A8AA5), outlineControl = c(0x7788A2),
-        accent = c(0x22C55E), accentUi = c(0x139A43), accentPressed = c(0x16A34A), accentEdge = c(0x15803D), onAccent = c(0x052E16),
-        accentText = c(0x166534), accentContainer = c(0xDCFCE7), accentContainerActive = c(0xBBF7D0),
-        plate = c(0x111827), onPlate = c(0x22C55E), track = c(0x7788A2), thumbOn = c(0x052E16), thumbOnIcon = c(0x22C55E), focusRing = c(0x166534),
+        bg = c(0xF9FAFB), inset = c(0xF9FAFB), card = c(0xF3F4F6), raised = c(0xFFFFFF), raisedHigh = c(0xE5E7EB),
+        text = c(0x111827), text2 = c(0x4B5563), text3 = c(0x4B5563),
+        outline = c(0xE5E7EB), outlineStrong = c(0x9CA3AF), outlineControl = c(0x9CA3AF),
+        accent = c(0x22C55E), accentUi = c(0x139A43), accentPressed = c(0x16A34A), accentEdge = c(0x15803D), onAccent = c(0x111827),
+        accentText = c(0x15803D), accentContainer = c(0xDCFCE7), accentContainerActive = c(0xBBF7D0),
+        plate = c(0x111827), onPlate = c(0x22C55E), track = c(0x9CA3AF), thumbOn = c(0x111827), thumbOnIcon = c(0x22C55E), focusRing = c(0x15803D),
         info = c(0x1D4ED8), warning = c(0xB45309), error = c(0xB91C1C), errorContainer = c(0xFEE2E2), errorOutline = c(0xFCA5A5),
         destructiveFill = c(0xDC2626), destructivePressed = c(0xB91C1C), destructiveEdge = c(0x991B1B), onDestructive = c(0xFFFFFF),
-        disabledFill = c(0xE2E8F0), disabledText = c(0x94A3B8), scrim = Color(0x660F172A), shadow = c(0x0F172A),
+        disabledFill = c(0xE5E7EB), disabledText = c(0x9CA3AF), scrim = Color(0x660F172A), shadow = c(0x0F172A),
+    )
+    val monoDark = SpojColors(
+        dark = true,
+        bg = c(0x000000), inset = c(0x000000), card = c(0x171717), raised = c(0x171717), raisedHigh = c(0x2A2A2A),
+        text = c(0xFAFAFA), text2 = c(0xA3A3A3), text3 = c(0xA3A3A3),
+        outline = c(0x2A2A2A), outlineStrong = c(0x525252), outlineControl = c(0x525252),
+        accent = c(0xFAFAFA), accentUi = c(0xFAFAFA), accentPressed = c(0xD4D4D4), accentEdge = c(0xA3A3A3), onAccent = c(0x0A0A0A),
+        accentText = c(0xFAFAFA), accentContainer = c(0x262626), accentContainerActive = c(0x333333),
+        plate = c(0x000000), onPlate = c(0xFAFAFA), track = c(0x525252), thumbOn = c(0x0A0A0A), thumbOnIcon = c(0xFAFAFA), focusRing = c(0xFAFAFA),
+        info = c(0xA3A3A3), warning = c(0xA3A3A3), error = c(0xF87171), errorContainer = c(0x40222F), errorOutline = c(0x5B2A38),
+        destructiveFill = c(0xDC2626), destructivePressed = c(0xB91C1C), destructiveEdge = c(0x991B1B), onDestructive = c(0xFFFFFF),
+        disabledFill = c(0x171717), disabledText = c(0x6B7280), scrim = Color(0x8F000000), shadow = Color.Black,
     )
 }
+
+// v3.0.0 quiet accent: in the dark theme the accent is kept for small marks (the status dot, the progress bar, the primary button, the text of the
+// active navigation item), not for icons and titles. accentQuiet = icons and titles
+val SpojColors.accentQuiet: Color get() = if (dark) text2 else accentText
 
 // WCAG 2.x contrast ratio of two opaque colors (sRGB relative luminance)
 fun spojContrast(a: Color, b: Color): Float {
@@ -159,7 +176,8 @@ object SpojShapes {
     val xs: Shape get() = RoundedCornerShape(ShapeStore.current.xs.dp)
     val sm: Shape get() = RoundedCornerShape(ShapeStore.current.s.dp)
     val md: Shape get() = RoundedCornerShape(ShapeStore.current.m.dp)
-    val lg: Shape get() = RoundedCornerShape(ShapeStore.current.l.dp)
+    // v3: cards are always 28 dp (extra large) in the round styles; only the square style keeps its small corners
+    val lg: Shape get() = RoundedCornerShape(if (square) ShapeStore.current.l.dp else ProxyRadius.xxl)
     val xl: Shape get() = RoundedCornerShape(ShapeStore.current.xl.dp)
     val plate: Shape get() = RoundedCornerShape(if (square) 6.dp else 14.dp)
     val plateLg: Shape get() = RoundedCornerShape(if (square) 8.dp else 22.dp)

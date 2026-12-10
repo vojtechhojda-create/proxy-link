@@ -55,3 +55,6 @@ without secrets the mac build is unsigned (right click -> open on first launch).
 
 ## android
 build comes from github actions (artifact proxylink-debug-apk), or `gradle :app:assembleDebug` (jdk 17, android sdk, gradle 8.9). builds are debug signed until a release signing config exists. the windows exe is built with `npm run dist:win` on windows (on linux electron-builder needs wine) and is not code signed.
+
+## license
+see `LICENSE` (MIT Non-Commercial & Open Source License with Attribution, (c) 2026 Vojtěch Hojda). the original author must be credited, derivatives must stay open source, commercial use is not allowed. bundled fonts keep their own licenses (SIL OFL 1.1, texts in `proxylink-android/licenses/`).

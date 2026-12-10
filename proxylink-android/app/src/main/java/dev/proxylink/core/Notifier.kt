@@ -8,10 +8,12 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import android.text.format.Formatter
 import dev.proxylink.ActionReceiver
 import dev.proxylink.MainActivity
+import dev.proxylink.RequestActivity
 import dev.proxylink.R
 import java.util.concurrent.ConcurrentHashMap
 
@@ -62,25 +64,37 @@ object Notifier {
         return b
     }
 
+    // the full-screen request of v3.0.0 (RequestActivity): a tap on the notification opens it, and while the phone is locked or the screen is off the
+    // system may open it by itself (a full-screen intent). android 14+ lets the person take that permission away; then only the notification is
+    // shown, with a sentence saying why the panel did not open
+    private fun fullScreenAllowed(nm: NotificationManager) = Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()
+
     // request that needs approval, with accept / deny buttons
     fun request(ctx: Context, r: ShareReq, pc: String) {
         if (Link.foreground) return
+        val nm = ctx.getSystemService(NotificationManager::class.java)
         val who = r.from.ifBlank { pc.ifBlank { "pc" } }
         val detail = if (r.kind == "file") "${r.name} (${Formatter.formatShortFileSize(ctx, r.size)})" else r.name
         val title = ctx.getString(if (r.kind == "file") R.string.n_wants_file else R.string.n_wants_text, who)
+        val open = PendingIntent.getActivity(
+            ctx, r.sid.hashCode(), Intent(ctx, RequestActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE,
+        )
+        val allowed = fullScreenAllowed(nm)
         val b = Notification.Builder(ctx, CH_REQ)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentTitle(title)
-            .setContentText(detail)
-            .setContentIntent(openApp(ctx))
+            .setContentText(if (allowed) detail else ctx.getString(R.string.req_no_fullscreen))
+            .setContentIntent(open)
             .setAutoCancel(true)
+            .setTimeoutAfter(REQUEST_EXPIRY_MS)
             // a sender that is not the paired pc needs a check before accepting (settings > privacy and security): the verification
             // dialog can only be shown by the app, so Accept opens the app instead of accepting from the notification
-            .addAction(Notification.Action.Builder(icon(ctx), ctx.getString(R.string.n_accept),
+            .addAction(Notification.Action.Builder(icon(ctx), ctx.getString(R.string.req_accept),
                 if (r.unknown && Link.prefs.authReceiveUnknown) openApp(ctx) else action(ctx, ACTION_ACCEPT, r.sid, 0)).build())
-            .addAction(Notification.Action.Builder(icon(ctx), ctx.getString(R.string.n_deny), action(ctx, ACTION_DENY, r.sid, 1)).build())
-        ctx.getSystemService(NotificationManager::class.java)
-            .notify(r.sid.hashCode(), secure(ctx, b, CH_REQ, ctx.getString(R.string.n_generic_request)).build())
+            .addAction(Notification.Action.Builder(icon(ctx), ctx.getString(R.string.req_deny), action(ctx, ACTION_DENY, r.sid, 1)).build())
+        if (allowed) b.setFullScreenIntent(open, true)
+        else b.setStyle(Notification.BigTextStyle().bigText(detail + "\n" + ctx.getString(R.string.req_no_fullscreen)))
+        nm.notify(r.sid.hashCode(), secure(ctx, b, CH_REQ, ctx.getString(R.string.n_generic_request)).build())
     }
 
     // progress and result of one transfer, one notification per transfer that is updated in place. the cancel button shows only

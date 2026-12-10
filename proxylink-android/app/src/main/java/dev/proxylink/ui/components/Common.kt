@@ -1,5 +1,6 @@
 package dev.proxylink.ui.components
 
+import dev.proxylink.ui.theme.accentQuiet
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.ui.text.style.Hyphens
 import dev.proxylink.ui.theme.Spoj
+import dev.proxylink.ui.theme.SpojColors
 import dev.proxylink.ui.theme.SpojShapes
 import dev.proxylink.ui.theme.ShapeStyle
 import dev.proxylink.ui.theme.monoStyle
@@ -22,6 +24,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import dev.proxylink.ui.theme.proxyControlShape
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.animateColorAsState
 import dev.proxylink.ui.theme.ShapeStore
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Outline
@@ -213,14 +216,14 @@ fun SectionTitle(text: String) {
     Text(
         text,
         style = if (legacy) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelLarge,
-        color = if (legacy) MaterialTheme.colorScheme.onSurfaceVariant else Spoj.colors.accentText,
+        color = if (legacy) MaterialTheme.colorScheme.onSurfaceVariant else Spoj.colors.accentQuiet,
         modifier = Modifier.padding(top = if (legacy) 4.dp else 12.dp, bottom = if (legacy) 0.dp else 0.dp).semantics { heading() },
     )
 }
 
 @Composable
 fun ScreenHeader(title: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = ProxyTokens.headerHeight), verticalAlignment = Alignment.CenterVertically) {
         ProxyLogo(size = 32.dp)
         Spacer(Modifier.width(12.dp))
         Text(
@@ -302,58 +305,72 @@ class NavBarItem(val icon: ImageVector, val label: String)
 
 @Composable
 fun ProxyNavBar(items: List<NavBarItem>, selected: Int, onSelect: (Int) -> Unit) {
+    // v3.0.0: a floating capsule, 56 dp high, fully rounded, a 0.5 dp edge, no shadow. the selected item is only shown by the text of the accent (the text
+    // variant of it, so it keeps its contrast on a light theme too), no plate
     val s = Spoj.colors
-    val shape = SpojShapes.navTop
-    val shadowA = if (s.dark) 0.28f else 0.08f
-    Column(
-        Modifier.fillMaxWidth()
-            .drawBehind {
-                // the soft shadow above the bar: 10 dp tall, strongest at the edge (0 -3 dp 10 dp, shadow 28 % / 8 %)
-                val h = 10.dp.toPx()
-                drawRect(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, s.shadow.copy(alpha = shadowA)), startY = -h, endY = 0f),
-                    topLeft = Offset(0f, -h), size = Size(size.width, h),
-                )
-            }
-            .background(s.card, shape)
-            .navigationBarsPadding(),
-    ) {
-        Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 80.dp).selectableGroup()) {
+    val capsule = RoundedCornerShape(50)
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(56.dp).background(s.bg, capsule).border(0.5.dp, s.outline, capsule).padding(4.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             items.forEachIndexed { i, item ->
                 val src = remember { MutableInteractionSource() }
-                val pressed by src.collectIsPressedAsState()
                 val focused by src.collectIsFocusedAsState()
                 val on = i == selected
-                val cap by animateFloatAsState(if (on) 1f else 0f, if (on) Spoj.anim(180, Spoj.Enter) else Spoj.anim(120), label = "navCapsule")
-                val itemShape = SpojShapes.md
-                Box(
-                    Modifier.weight(1f).defaultMinSize(minHeight = 64.dp)
+                Row(
+                    Modifier.weight(1f).fillMaxHeight().focusRing(focused, capsule, s.focusRing)
                         .selectable(selected = on, interactionSource = src, indication = null, role = Role.Tab, onClick = { onSelect(i) })
-                        .semantics { contentDescription = item.label }
-                        .padding(horizontal = 4.dp, vertical = 12.dp),
-                    contentAlignment = Alignment.Center,
+                        .semantics { contentDescription = item.label },
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(
-                        Modifier.focusRing(focused, itemShape, s.focusRing).clip(itemShape)
-                            .background(if (pressed) s.raised else Color.Transparent, itemShape),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Box(Modifier.size(64.dp, 32.dp), contentAlignment = Alignment.Center) {
-                            Box(
-                                Modifier.matchParentSize().graphicsLayer { alpha = cap; scaleX = 0.6f + 0.4f * cap }
-                                    .background(s.accentContainerActive, SpojShapes.pill),
-                            )
-                            Icon(item.icon, contentDescription = null, tint = if (on) s.accentText else s.text2, modifier = Modifier.size(24.dp))
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            item.label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium),
-                            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                            color = if (on) s.text else s.text2, modifier = Modifier.clearAndSetSemantics {},
-                        )
-                    }
+                    Icon(item.icon, contentDescription = null, tint = if (on) navInk(s) else s.text2, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        item.label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (on) navInk(s) else s.text2, modifier = Modifier.clearAndSetSemantics {},
+                    )
                 }
             }
+        }
+    }
+}
+
+// the ink of the active item of the navigation: the text variant of the accent; in the black-and-white theme the chosen accent (by state: the state of the link)
+@Composable
+private fun navInk(s: SpojColors): Color {
+    val st = when (dev.proxylink.core.Link.state) {
+        dev.proxylink.core.LinkState.CONNECTED -> dev.proxylink.ui.theme.DotState.CONNECTED
+        dev.proxylink.core.LinkState.CONNECTING -> dev.proxylink.ui.theme.DotState.WAITING
+        else -> dev.proxylink.ui.theme.DotState.IDLE
+    }
+    return dev.proxylink.ui.theme.AccentStore.mark(s, s.accentText, st)
+}
+
+// a tablet (600 dp and wider) gets the side rail and two columns on the dashboard
+@Composable
+fun isWideScreen(): Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+
+// v3.0.0 on a tablet: the side rail instead of the capsule, 64 dp wide, the three items one under the other (icons; the name is the description for
+// the screen reader). the selected item has the surface of a card and the icon of the accent
+@Composable
+fun ProxyNavRail(items: List<NavBarItem>, selected: Int, onSelect: (Int) -> Unit) {
+    val s = Spoj.colors
+    val shape = RoundedCornerShape(50)
+    Column(
+        Modifier.fillMaxHeight().width(64.dp).background(s.bg).statusBarsPadding().navigationBarsPadding().padding(vertical = 8.dp).selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        items.forEachIndexed { i, item ->
+            val src = remember { MutableInteractionSource() }
+            val focused by src.collectIsFocusedAsState()
+            val on = i == selected
+            Box(
+                Modifier.size(48.dp).focusRing(focused, shape, s.focusRing).clip(shape)
+                    .selectable(selected = on, interactionSource = src, indication = null, role = Role.Tab, onClick = { onSelect(i) })
+                    .semantics { contentDescription = item.label },
+                contentAlignment = Alignment.Center,
+            ) { Icon(item.icon, contentDescription = null, tint = if (on) navInk(s) else s.text2, modifier = Modifier.size(24.dp)) }
         }
     }
 }

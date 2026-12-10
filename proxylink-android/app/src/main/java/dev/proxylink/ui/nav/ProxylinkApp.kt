@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -12,6 +15,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -38,6 +42,7 @@ import androidx.navigation.compose.rememberNavController
 import dev.proxylink.R
 import dev.proxylink.ui.theme.UiStore
 import dev.proxylink.core.AuthPurpose
+import dev.proxylink.core.Features
 import dev.proxylink.core.Link
 import dev.proxylink.core.NfcShare
 import dev.proxylink.core.PhoneLink
@@ -45,6 +50,7 @@ import dev.proxylink.ui.screens.PhoneLinkHost
 import dev.proxylink.ui.screens.NfcReceiveHost
 import dev.proxylink.ui.screens.NfcSendScreen
 import dev.proxylink.ui.components.AuthUnavailableDialog
+import dev.proxylink.ui.components.IncomingRequestHost
 import dev.proxylink.ui.components.rememberAuthGuard
 import dev.proxylink.ui.components.fmtSize
 import dev.proxylink.ui.screens.DashboardScreen
@@ -89,6 +95,9 @@ fun ProxylinkApp() {
     val nav = rememberNavController()
     val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val current = nav.currentBackStackEntryAsState().value?.destination?.route
+    remember { Features.load() }
+    val wide = dev.proxylink.ui.components.isWideScreen()
+    val showNav = current != null && current != ROUTE_SCAN && current != ROUTE_NFC && current != ROUTE_NFC_SEND && current != ROUTE_SHARE
 
     // the sharing step of the app is opened through this, so the tiles and the share tab do not need to know the navigation
     // the background (and the backdrop of the glass surfaces) is drawn behind the whole app, so the scaffold itself is transparent
@@ -96,12 +105,16 @@ fun ProxylinkApp() {
     AppBackdrop {
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        // the one-time notice after the update (takes no space when there is nothing to show)
+        topBar = { if (showNav) dev.proxylink.ui.components.LookNoticeBanner() },
         bottomBar = {
-            if (current != null && current != ROUTE_SCAN && current != ROUTE_NFC && current != ROUTE_NFC_SEND && current != ROUTE_SHARE) {
+            // a phone: the capsule at the bottom; a tablet: the side rail inside the content (below)
+            if (showNav && !wide) {
                 // the navigation bar is OPAQUE (the surface color of the theme, a thin line on top); nothing shows through it and the
                 // screens end above it
                 // PROXYglass "Spoj": the same three tabs, the same targets and the same selection rule, drawn by ProxyNavBar
-                val tabs = Tab.entries
+                // v3: a switched-off share tab is not in the navigation (it is switched on again in settings > functions)
+                val tabs = Tab.entries.filter { it != Tab.SHARE || Features.shareEnabled }
                 dev.proxylink.ui.components.ProxyNavBar(
                     items = tabs.map { dev.proxylink.ui.components.NavBarItem(it.icon, stringResource(it.label)) },
                     selected = tabs.indexOfFirst { current == it.route || current.startsWith(it.route + "/") },
@@ -114,11 +127,20 @@ fun ProxylinkApp() {
       val ld = androidx.compose.ui.platform.LocalLayoutDirection.current
       val riseTo = (8 * androidx.compose.ui.platform.LocalDensity.current.density).toInt()
       CompositionLocalProvider(LocalBottomBarInset provides 0.dp) {
+        Row(Modifier.fillMaxSize()) {
+        if (showNav && wide) {
+            val railTabs = Tab.entries.filter { it != Tab.SHARE || Features.shareEnabled }
+            dev.proxylink.ui.components.ProxyNavRail(
+                items = railTabs.map { dev.proxylink.ui.components.NavBarItem(it.icon, stringResource(it.label)) },
+                selected = railTabs.indexOfFirst { current == it.route || current!!.startsWith(it.route + "/") },
+                onSelect = { nav.openTab(railTabs[it]) },
+            )
+        }
         NavHost(
             navController = nav,
             // the screen the app opens on is a safe preference (settings file or default)
-            startDestination = remember { when (Link.prefs.startScreen) { "share" -> Tab.SHARE.route; "settings" -> Tab.SETTINGS.route; else -> Tab.DASHBOARD.route } },
-            modifier = Modifier
+            startDestination = remember { when (Link.prefs.startScreen) { "share" -> if (Features.shareEnabled) Tab.SHARE.route else Tab.DASHBOARD.route; "settings" -> Tab.SETTINGS.route; else -> Tab.DASHBOARD.route } },
+            modifier = Modifier.weight(1f)
                 .padding(start = padding.calculateStartPadding(ld), top = padding.calculateTopPadding(), end = padding.calculateEndPadding(ld),
                     bottom = padding.calculateBottomPadding()),
             // with "remove animations" on in the system the screens change at once
@@ -131,11 +153,19 @@ fun ProxylinkApp() {
             composable(Tab.DASHBOARD.route) {
                 DashboardScreen(
                     onScan = { nav.navigate(ROUTE_SCAN) }, onNfc = { nav.navigate(ROUTE_NFC) },
+                    onOpenSettings = { nav.navigate("settings/$it") }, onOpenShare = { if (Features.shareEnabled) nav.openTab(Tab.SHARE) },
+                    // the qr code of this phone is shown on the page "phones" of the settings (it waits there for the other phone)
+                    onShowQr = { PhoneLink.beginOffer(appCtx); nav.navigate("settings/phones") },
                     // a phone nearby: closing the send or receive screen pops back to where it was opened from
                     onNearbySend = { nav.navigate(ROUTE_NFC_SEND) }, onNearbyReceive = { nav.navigate(ROUTE_NFC) },
                 )
             }
-            composable(Tab.SHARE.route) { ShareScreen() }
+            composable(Tab.SHARE.route) {
+                ShareScreen(
+                    onScan = { nav.navigate(ROUTE_SCAN) },
+                    onShowQr = { PhoneLink.beginOffer(appCtx); nav.navigate("settings/phones") },
+                )
+            }
             composable(ROUTE_NFC_SEND) { NfcSendScreen(onClose = { nav.popBackStack() }) }
             // the sharing step for what was picked in the app (dashboard tiles, share tab); after a process death nothing is pending and it closes
             composable(ROUTE_SHARE) {
@@ -171,6 +201,7 @@ fun ProxylinkApp() {
                 )
             }
         }
+        }
       }
     }
     }
@@ -180,18 +211,12 @@ fun ProxylinkApp() {
     AuthUnavailableDialog()
     NfcReceiveHost()
     PhoneLinkHost()
+    // v3: the bottom panel (no scrim, on top of the app)
+    dev.proxylink.ui.components.ProxyPanelHost()
 
     // a request that needs approval (when "accept automatically" is off), shown on any screen
     val authGuard = rememberAuthGuard()
-    Link.requests.firstOrNull()?.let { r ->
-        AppDialog(
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.incoming_from, r.from.ifBlank { Link.pcName })) },
-            text = { Text(if (r.kind == "file") "${r.name} (${fmtSize(r.size)})" else stringResource(R.string.incoming_kind, r.kind, r.name)) },
-            confirmButton = {
-                AppTextButton(onClick = { if (r.unknown) authGuard.run(AuthPurpose.RECEIVE_UNKNOWN) { Link.accept(r) } else Link.accept(r) }) { Text(stringResource(R.string.accept)) }
-            },
-            dismissButton = { AppTextButton(onClick = { Link.deny(r) }) { Text(stringResource(R.string.deny)) } },
-        )
-    }
+    // v3: the request is the bottom panel (state "request"): the cross, the back button and "reject" refuse it. nothing is opened by itself. the panel is
+    // closed when the request is gone (accepted, refused, or withdrawn by the sender)
+    IncomingRequestHost { r -> authGuard.run(AuthPurpose.RECEIVE_UNKNOWN) { Link.accept(r) } }
 }

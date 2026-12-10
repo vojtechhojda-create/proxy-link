@@ -30,6 +30,8 @@ private fun manrope(w: FontWeight) =
 val InterFamily = FontFamily(inter(FontWeight.Normal), inter(FontWeight.Medium), inter(FontWeight.SemiBold))
 val GroteskFamily = FontFamily(grotesk(FontWeight.Normal), grotesk(FontWeight.Medium), grotesk(FontWeight.Bold))
 val MonoFamily = FontFamily(mono(FontWeight.Normal), mono(FontWeight.Medium))
+// v3: Inconsolata (ofl, variable ttf) draws the headings, the numbers and the technical values; the longer texts stay in the readable body font
+val InconsolataHeadingFamily = FontFamily(mono(FontWeight.Normal), mono(FontWeight.Medium), mono(FontWeight.SemiBold), mono(FontWeight.Bold))
 
 // technical values of PROXYglass "Spoj": JetBrains Mono (ofl, variable ttf). the old MonoFamily / MonoStyle stay for the screen "about"
 private fun jetbrains(w: FontWeight) =
@@ -49,7 +51,7 @@ val AtkinsonFamily = FontFamily(Font(R.font.atkinson_regular, FontWeight.Normal)
 
 // the main ui font the user can pick. technical data (ids, addresses) always stay in the monospace font (MonoStyle)
 enum class AppFont(val key: String, val label: String) {
-    DEFAULT("default", "manrope"),
+    DEFAULT("default", "inconsolata + manrope"),
     GROTESK("grotesk", "space grotesk + inter"),
     INTER("inter", "inter"),
     PLEX("plex", "ibm plex sans"),
@@ -60,7 +62,7 @@ enum class AppFont(val key: String, val label: String) {
 class FontPair(val heading: FontFamily, val body: FontFamily)
 
 fun AppFont.pair(): FontPair = when (this) {
-    AppFont.DEFAULT -> FontPair(ManropeFamily, ManropeFamily)
+    AppFont.DEFAULT -> FontPair(InconsolataHeadingFamily, ManropeFamily)
     AppFont.GROTESK -> FontPair(GroteskFamily, InterFamily)
     AppFont.INTER -> FontPair(InterFamily, InterFamily)
     AppFont.PLEX -> FontPair(PlexFamily, PlexFamily)
@@ -91,7 +93,7 @@ fun legacyTypography(heading: FontFamily, body: FontFamily) = Typography(
     headlineLarge = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 32.sp, lineHeight = 40.sp),
     headlineMedium = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 36.sp),
     headlineSmall = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 24.sp, lineHeight = 32.sp),
-    titleLarge = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp),
+    titleLarge = TextStyle(fontFamily = body, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 28.sp),
     titleMedium = TextStyle(fontFamily = body, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.15.sp),
     titleSmall = TextStyle(fontFamily = body, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.1.sp),
     bodyLarge = TextStyle(fontFamily = body, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.5.sp),
@@ -108,24 +110,24 @@ fun legacyTypography(heading: FontFamily, body: FontFamily) = Typography(
 //  label 14/20 600 = labelLarge, labelMedium and titleSmall;  tiny label 12/16 500 = labelSmall (the minimum is 12 sp)
 // the button label (16/20 600) is set by the buttons. a bigger system font size or the text size of the app only grows the text
 fun proxyTypography(heading: FontFamily, body: FontFamily) = Typography(
-    displayLarge = TextStyle(fontFamily = heading, fontWeight = FontWeight.Bold, fontSize = 57.sp, lineHeight = 64.sp, letterSpacing = (-0.25).sp),
-    displayMedium = TextStyle(fontFamily = heading, fontWeight = FontWeight.Bold, fontSize = 45.sp, lineHeight = 52.sp),
-    displaySmall = TextStyle(fontFamily = heading, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 44.sp),
-    headlineLarge = TextStyle(fontFamily = heading, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 36.sp, letterSpacing = (-0.2).sp),
-    headlineMedium = TextStyle(fontFamily = heading, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 36.sp, letterSpacing = (-0.2).sp),
-    headlineSmall = TextStyle(fontFamily = heading, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp),
-    titleLarge = TextStyle(fontFamily = heading, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp),
-    titleMedium = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
-    titleSmall = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
+    displayLarge = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 57.sp, lineHeight = 64.sp, letterSpacing = (-0.25).sp),
+    displayMedium = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 45.sp, lineHeight = 52.sp),
+    displaySmall = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 36.sp, lineHeight = 44.sp),
+    headlineLarge = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 36.sp, letterSpacing = (-0.2).sp),
+    headlineMedium = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 36.sp, letterSpacing = (-0.2).sp),
+    headlineSmall = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 28.sp),
+    titleLarge = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 28.sp),
+    titleMedium = TextStyle(fontFamily = body, fontWeight = FontWeight.Medium, fontSize = 18.sp, lineHeight = 24.sp),
+    titleSmall = TextStyle(fontFamily = body, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp),
     bodyLarge = TextStyle(fontFamily = body, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp),
     bodyMedium = TextStyle(fontFamily = body, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
     bodySmall = TextStyle(fontFamily = body, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
-    labelMedium = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
+    labelLarge = TextStyle(fontFamily = body, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp),
+    labelMedium = TextStyle(fontFamily = body, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp),
     labelSmall = TextStyle(fontFamily = body, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
 )
 
-val ProxyTypography = proxyTypography(ManropeFamily, ManropeFamily)
+val ProxyTypography = proxyTypography(InconsolataHeadingFamily, ManropeFamily)
 
 // ids, fingerprints, pairing codes
 val MonoStyle: TextStyle

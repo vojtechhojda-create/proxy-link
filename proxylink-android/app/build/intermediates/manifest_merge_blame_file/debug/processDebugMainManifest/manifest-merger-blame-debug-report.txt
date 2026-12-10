@@ -1,0 +1,672 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="dev.proxylink"
+4    android:versionCode="6"
+5    android:versionName="2.2.3" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="33"
+9        android:targetSdkVersion="33" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:2:5-67
+11-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:2:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:3:5-79
+12-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:3:22-76
+13    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+13-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:4:5-76
+13-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:4:22-73
+14    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+14-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:5:5-86
+14-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:5:22-83
+15    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+15-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:6:5-77
+15-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:6:22-74
+16    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+16-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:7:5-77
+16-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:7:22-74
+17    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+17-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:8:5-94
+17-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:8:22-91
+18    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+18-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:9:5-92
+18-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:9:22-89
+19    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+19-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:10:5-81
+19-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:10:22-78
+20    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+20-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:11:5-95
+20-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:11:22-92
+21    <uses-permission android:name="android.permission.WAKE_LOCK" />
+21-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:12:5-68
+21-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:12:22-65
+22    <uses-permission android:name="android.permission.CAMERA" />
+22-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:13:5-65
+22-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:13:22-62
+23    <uses-permission android:name="android.permission.NFC" />
+23-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:14:5-62
+23-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:14:22-59
+24    <!-- the request of an incoming file may open by itself on a locked phone (a normal permission; android 14+ lets the person take it away) -->
+25    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+25-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:16:5-81
+25-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:16:22-78
+26    <!-- hotspot mode only -->
+27    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+27-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:18:5-76
+27-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:18:22-73
+28    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+28-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:19:5-79
+28-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:19:22-76
+29    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
+29-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:20:5-78
+29-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:20:22-75
+30
+31    <uses-feature
+31-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:22:5-85
+32        android:name="android.hardware.camera"
+32-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:22:19-57
+33        android:required="false" />
+33-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:22:58-82
+34    <uses-feature
+34-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:23:5-82
+35        android:name="android.hardware.nfc"
+35-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:23:19-54
+36        android:required="false" />
+36-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:23:55-79
+37
+38    <!-- card emulation of the sending phone in an image offer (NfcOfferService); the app also works on phones without it -->
+39    <uses-feature
+39-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:26:5-86
+40        android:name="android.hardware.nfc.hce"
+40-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:26:19-58
+41        android:required="false" />
+41-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:26:59-83
+42
+43    <uses-permission android:name="android.permission.USE_BIOMETRIC" /> <!-- suppress DeprecatedClassUsageInspection -->
+43-->[androidx.biometric:biometric:1.1.0] C:\Users\PC\.gradle\caches\8.9\transforms\7c8ef11aba52ac31593a3367d7799499\transformed\biometric-1.1.0\AndroidManifest.xml:24:5-72
+43-->[androidx.biometric:biometric:1.1.0] C:\Users\PC\.gradle\caches\8.9\transforms\7c8ef11aba52ac31593a3367d7799499\transformed\biometric-1.1.0\AndroidManifest.xml:24:22-69
+44    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+44-->[androidx.biometric:biometric:1.1.0] C:\Users\PC\.gradle\caches\8.9\transforms\7c8ef11aba52ac31593a3367d7799499\transformed\biometric-1.1.0\AndroidManifest.xml:27:5-74
+44-->[androidx.biometric:biometric:1.1.0] C:\Users\PC\.gradle\caches\8.9\transforms\7c8ef11aba52ac31593a3367d7799499\transformed\biometric-1.1.0\AndroidManifest.xml:27:22-71
+45
+46    <permission
+46-->[androidx.core:core:1.13.1] C:\Users\PC\.gradle\caches\8.9\transforms\5cd7ad6226c423e75c5a3b7e2c03e406\transformed\core-1.13.1\AndroidManifest.xml:22:5-24:47
+47        android:name="dev.proxylink.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+47-->[androidx.core:core:1.13.1] C:\Users\PC\.gradle\caches\8.9\transforms\5cd7ad6226c423e75c5a3b7e2c03e406\transformed\core-1.13.1\AndroidManifest.xml:23:9-81
+48        android:protectionLevel="signature" />
+48-->[androidx.core:core:1.13.1] C:\Users\PC\.gradle\caches\8.9\transforms\5cd7ad6226c423e75c5a3b7e2c03e406\transformed\core-1.13.1\AndroidManifest.xml:24:9-44
+49
+50    <uses-permission android:name="dev.proxylink.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+50-->[androidx.core:core:1.13.1] C:\Users\PC\.gradle\caches\8.9\transforms\5cd7ad6226c423e75c5a3b7e2c03e406\transformed\core-1.13.1\AndroidManifest.xml:26:5-97
+50-->[androidx.core:core:1.13.1] C:\Users\PC\.gradle\caches\8.9\transforms\5cd7ad6226c423e75c5a3b7e2c03e406\transformed\core-1.13.1\AndroidManifest.xml:26:22-94
+51
+52    <application
+52-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:28:5-230:19
+53        android:allowBackup="false"
+53-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:29:9-36
+54        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+54-->[androidx.core:core:1.13.1] C:\Users\PC\.gradle\caches\8.9\transforms\5cd7ad6226c423e75c5a3b7e2c03e406\transformed\core-1.13.1\AndroidManifest.xml:28:18-86
+55        android:debuggable="true"
+56        android:enableOnBackInvokedCallback="true"
+56-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:31:9-51
+57        android:extractNativeLibs="false"
+58        android:icon="@mipmap/ic_launcher"
+58-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:32:9-43
+59        android:label="proxylink"
+59-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:33:9-34
+60        android:localeConfig="@xml/locales_config"
+60-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:30:9-51
+61        android:theme="@style/Theme.Proxylink.Splash" >
+61-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:34:9-54
+62        <activity
+62-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:36:9-57:20
+63            android:name="dev.proxylink.MainActivity"
+63-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:37:13-41
+64            android:exported="true"
+64-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:38:13-36
+65            android:launchMode="singleTop"
+65-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:39:13-43
+66            android:windowSoftInputMode="adjustResize" >
+66-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:40:13-55
+67
+68            <!-- nfc tag with a proxylink:// uri -->
+69            <intent-filter>
+69-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:42:13-46:29
+70                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+70-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:43:17-77
+70-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:43:25-74
+71
+72                <category android:name="android.intent.category.DEFAULT" />
+72-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:17-76
+72-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:27-73
+73
+74                <data android:scheme="proxylink" />
+74-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:45:17-52
+74-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:45:23-49
+75            </intent-filter>
+76            <!-- proxylink:// link opened from another app -->
+77            <intent-filter>
+77-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:48:13-53:29
+78                <action android:name="android.intent.action.VIEW" />
+78-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:49:17-69
+78-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:49:25-66
+79
+80                <category android:name="android.intent.category.DEFAULT" />
+80-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:17-76
+80-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:27-73
+81                <category android:name="android.intent.category.BROWSABLE" />
+81-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:51:17-78
+81-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:51:27-75
+82
+83                <data android:scheme="proxylink" />
+83-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:45:17-52
+83-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:45:23-49
+84            </intent-filter>
+85
+86            <meta-data
+86-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:54:13-56:53
+87                android:name="android.app.shortcuts"
+87-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:55:17-53
+88                android:resource="@xml/shortcuts" />
+88-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:56:17-50
+89        </activity>
+90
+91        <activity-alias
+91-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:77:9-92:26
+92            android:name="dev.proxylink.LauncherNavyOrange"
+92-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:78:13-47
+93            android:enabled="false"
+93-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:79:13-36
+94            android:exported="true"
+94-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:80:13-36
+95            android:icon="@mipmap/ic_launcher_navy_orange"
+95-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:81:13-59
+96            android:label="proxylink"
+96-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:82:13-38
+97            android:targetActivity="dev.proxylink.MainActivity" >
+97-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:83:13-51
+98            <intent-filter>
+98-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:67:13-70:29
+99                <action android:name="android.intent.action.MAIN" />
+99-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:68:17-69
+99-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:68:25-66
+100
+101                <category android:name="android.intent.category.LAUNCHER" />
+101-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:69:17-77
+101-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:69:27-74
+102            </intent-filter>
+103            <!-- the share targets (direct share) are read from the launcher entry, so every alias carries them -->
+104            <meta-data
+104-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:54:13-56:53
+105                android:name="android.app.shortcuts"
+105-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:55:17-53
+106                android:resource="@xml/shortcuts" />
+106-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:56:17-50
+107        </activity-alias> <!-- launcher entries: exactly one is enabled (see core/LauncherIcon.kt) -->
+108        <activity-alias
+108-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:60:9-75:26
+109            android:name="dev.proxylink.LauncherBrand"
+109-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:61:13-42
+110            android:enabled="true"
+110-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:62:13-35
+111            android:exported="true"
+111-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:63:13-36
+112            android:icon="@mipmap/ic_launcher"
+112-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:64:13-47
+113            android:label="proxylink"
+113-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:65:13-38
+114            android:targetActivity="dev.proxylink.MainActivity" >
+114-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:66:13-51
+115            <intent-filter>
+115-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:67:13-70:29
+116                <action android:name="android.intent.action.MAIN" />
+116-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:68:17-69
+116-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:68:25-66
+117
+118                <category android:name="android.intent.category.LAUNCHER" />
+118-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:69:17-77
+118-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:69:27-74
+119            </intent-filter>
+120            <!-- the share targets (direct share) are read from the launcher entry, so every alias carries them -->
+121            <meta-data
+121-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:54:13-56:53
+122                android:name="android.app.shortcuts"
+122-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:55:17-53
+123                android:resource="@xml/shortcuts" />
+123-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:56:17-50
+124        </activity-alias>
+125
+126        <!-- v3.0.0: the full-screen request of an incoming file; turns the screen on and shows over the lock screen, only while it is open -->
+127        <activity
+127-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:95:9-102:61
+128            android:name="dev.proxylink.RequestActivity"
+128-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:96:13-44
+129            android:excludeFromRecents="true"
+129-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:98:13-46
+130            android:exported="false"
+130-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:97:13-37
+131            android:launchMode="singleTop"
+131-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:99:13-43
+132            android:showWhenLocked="true"
+132-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:100:13-42
+133            android:theme="@style/Theme.Proxylink.Splash"
+133-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:102:13-58
+134            android:turnScreenOn="true" />
+134-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:101:13-40
+135        <activity
+135-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:104:9-125:20
+136            android:name="dev.proxylink.ShareActivity"
+136-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:105:13-42
+137            android:excludeFromRecents="true"
+137-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:107:13-46
+138            android:exported="true"
+138-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:106:13-36
+139            android:label="ProxyLink (v3.0.0)"
+139-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:108:13-47
+140            android:theme="@android:style/Theme.Translucent.NoTitleBar" >
+140-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:109:13-72
+141            <intent-filter>
+141-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:110:13-114:29
+142                <action android:name="android.intent.action.SEND" />
+142-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:111:17-69
+142-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:111:25-66
+143
+144                <category android:name="android.intent.category.DEFAULT" />
+144-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:17-76
+144-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:27-73
+145
+146                <data android:mimeType="*/*" />
+146-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:45:17-52
+146-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:113:23-45
+147            </intent-filter>
+148            <intent-filter>
+148-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:115:13-119:29
+149                <action android:name="android.intent.action.SEND_MULTIPLE" />
+149-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:116:17-78
+149-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:116:25-75
+150
+151                <category android:name="android.intent.category.DEFAULT" />
+151-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:17-76
+151-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:27-73
+152
+153                <data android:mimeType="*/*" />
+153-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:45:17-52
+153-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:113:23-45
+154            </intent-filter>
+155            <intent-filter>
+155-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:120:13-124:29
+156                <action android:name="android.intent.action.PROCESS_TEXT" />
+156-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:121:17-77
+156-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:121:25-74
+157
+158                <category android:name="android.intent.category.DEFAULT" />
+158-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:17-76
+158-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:27-73
+159
+160                <data android:mimeType="text/plain" />
+160-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:45:17-52
+160-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:113:23-45
+161            </intent-filter>
+162        </activity>
+163        <activity
+163-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:127:9-131:75
+164            android:name="dev.proxylink.ClipSendActivity"
+164-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:128:13-45
+165            android:excludeFromRecents="true"
+165-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:130:13-46
+166            android:exported="false"
+166-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:129:13-37
+167            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+167-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:131:13-72
+168        <activity
+168-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:133:9-137:75
+169            android:name="dev.proxylink.WidgetSendActivity"
+169-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:134:13-47
+170            android:excludeFromRecents="true"
+170-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:136:13-46
+171            android:exported="false"
+171-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:135:13-37
+172            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+172-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:137:13-72
+173
+174        <receiver
+174-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:139:9-141:40
+175            android:name="dev.proxylink.PcMediaReceiver"
+175-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:140:13-44
+176            android:exported="false" />
+176-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:141:13-37
+177
+178        <service
+178-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:143:9-146:61
+179            android:name="dev.proxylink.PcAudioService"
+179-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:144:13-43
+180            android:exported="false"
+180-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:145:13-37
+181            android:foregroundServiceType="mediaPlayback" />
+181-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:146:13-58
+182        <service
+182-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:148:9-151:63
+183            android:name="dev.proxylink.ScreenShareService"
+183-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:149:13-47
+184            android:exported="false"
+184-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:150:13-37
+185            android:foregroundServiceType="mediaProjection" />
+185-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:151:13-60
+186        <service
+186-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:153:9-156:63
+187            android:name="dev.proxylink.LinkService"
+187-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:154:13-40
+188            android:exported="false"
+188-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:155:13-37
+189            android:foregroundServiceType="connectedDevice" />
+189-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:156:13-60
+190        <service
+190-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:158:9-167:19
+191            android:name="dev.proxylink.LinkTile"
+191-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:159:13-37
+192            android:exported="true"
+192-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:160:13-36
+193            android:icon="@drawable/ic_tile"
+193-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:161:13-45
+194            android:label="proxylink"
+194-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:162:13-38
+195            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+195-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:163:13-77
+196            <intent-filter>
+196-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:164:13-166:29
+197                <action android:name="android.service.quicksettings.action.QS_TILE" />
+197-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:165:17-87
+197-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:165:25-84
+198            </intent-filter>
+199        </service>
+200
+201        <receiver
+201-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:169:9-176:20
+202            android:name="dev.proxylink.BootReceiver"
+202-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:170:13-41
+203            android:exported="true" >
+203-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:171:13-36
+204            <intent-filter>
+204-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:172:13-175:29
+205                <action android:name="android.intent.action.BOOT_COMPLETED" />
+205-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:173:17-79
+205-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:173:25-76
+206                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+206-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:174:17-84
+206-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:174:25-81
+207            </intent-filter>
+208        </receiver>
+209        <receiver
+209-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:178:9-180:40
+210            android:name="dev.proxylink.ActionReceiver"
+210-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:179:13-43
+211            android:exported="false" />
+211-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:180:13-37
+212        <receiver
+212-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:182:9-192:20
+213            android:name="dev.proxylink.ActionsWidget"
+213-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:183:13-42
+214            android:exported="false"
+214-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:184:13-37
+215            android:label="@string/widget_actions_label" >
+215-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:185:13-57
+216            <intent-filter>
+216-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:186:13-188:29
+217                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+217-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:187:17-84
+217-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:187:25-81
+218            </intent-filter>
+219
+220            <meta-data
+220-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:189:13-191:63
+221                android:name="android.appwidget.provider"
+221-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:190:17-58
+222                android:resource="@xml/actions_widget_info" />
+222-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:191:17-60
+223        </receiver>
+224        <receiver
+224-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:194:9-204:20
+225            android:name="dev.proxylink.StatusWidget"
+225-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:195:13-41
+226            android:exported="false"
+226-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:196:13-37
+227            android:label="@string/widget_status_label" >
+227-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:197:13-56
+228            <intent-filter>
+228-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:186:13-188:29
+229                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+229-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:187:17-84
+229-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:187:25-81
+230            </intent-filter>
+231
+232            <meta-data
+232-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:189:13-191:63
+233                android:name="android.appwidget.provider"
+233-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:190:17-58
+234                android:resource="@xml/status_widget_info" />
+234-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:191:17-60
+235        </receiver>
+236        <receiver
+236-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:206:9-216:20
+237            android:name="dev.proxylink.ClipWidget"
+237-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:207:13-39
+238            android:exported="false"
+238-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:208:13-37
+239            android:label="@string/widget_clip_label" >
+239-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:209:13-54
+240            <intent-filter>
+240-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:186:13-188:29
+241                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+241-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:187:17-84
+241-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:187:25-81
+242            </intent-filter>
+243
+244            <meta-data
+244-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:189:13-191:63
+245                android:name="android.appwidget.provider"
+245-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:190:17-58
+246                android:resource="@xml/clip_widget_info" />
+246-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:191:17-60
+247        </receiver>
+248        <!-- nfc card emulation: answers only the SELECT of the proxylink AID with the one-time ticket of an open image offer -->
+249        <service
+249-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:218:9-229:19
+250            android:name="dev.proxylink.NfcOfferService"
+250-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:219:13-44
+251            android:exported="true"
+251-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:220:13-36
+252            android:permission="android.permission.BIND_NFC_SERVICE" >
+252-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:221:13-69
+253            <intent-filter>
+253-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:222:13-225:29
+254                <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE" />
+254-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:223:17-93
+254-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:223:25-90
+255
+256                <category android:name="android.intent.category.DEFAULT" />
+256-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:17-76
+256-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:44:27-73
+257            </intent-filter>
+258
+259            <meta-data
+259-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:226:13-228:56
+260                android:name="android.nfc.cardemulation.host_apdu_service"
+260-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:227:17-75
+261                android:resource="@xml/apdu_service" />
+261-->C:\proxylink\proxylink-android\app\src\main\AndroidManifest.xml:228:17-53
+262        </service>
+263        <service
+263-->[androidx.camera:camera-camera2:1.3.4] C:\Users\PC\.gradle\caches\8.9\transforms\fdef797138be10f3725b7f51527813c4\transformed\camera-camera2-1.3.4\AndroidManifest.xml:24:9-33:19
+264            android:name="androidx.camera.core.impl.MetadataHolderService"
+264-->[androidx.camera:camera-camera2:1.3.4] C:\Users\PC\.gradle\caches\8.9\transforms\fdef797138be10f3725b7f51527813c4\transformed\camera-camera2-1.3.4\AndroidManifest.xml:25:13-75
+265            android:enabled="false"
+265-->[androidx.camera:camera-camera2:1.3.4] C:\Users\PC\.gradle\caches\8.9\transforms\fdef797138be10f3725b7f51527813c4\transformed\camera-camera2-1.3.4\AndroidManifest.xml:26:13-36
+266            android:exported="false" >
+266-->[androidx.camera:camera-camera2:1.3.4] C:\Users\PC\.gradle\caches\8.9\transforms\fdef797138be10f3725b7f51527813c4\transformed\camera-camera2-1.3.4\AndroidManifest.xml:27:13-37
+267            <meta-data
+267-->[androidx.camera:camera-camera2:1.3.4] C:\Users\PC\.gradle\caches\8.9\transforms\fdef797138be10f3725b7f51527813c4\transformed\camera-camera2-1.3.4\AndroidManifest.xml:30:13-32:89
+268                android:name="androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER"
+268-->[androidx.camera:camera-camera2:1.3.4] C:\Users\PC\.gradle\caches\8.9\transforms\fdef797138be10f3725b7f51527813c4\transformed\camera-camera2-1.3.4\AndroidManifest.xml:31:17-103
+269                android:value="androidx.camera.camera2.Camera2Config$DefaultProvider" />
+269-->[androidx.camera:camera-camera2:1.3.4] C:\Users\PC\.gradle\caches\8.9\transforms\fdef797138be10f3725b7f51527813c4\transformed\camera-camera2-1.3.4\AndroidManifest.xml:32:17-86
+270        </service>
+271        <service
+271-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\2c8e7be3c3a835e622c5d62141f7837a\transformed\play-services-mlkit-barcode-scanning-18.3.1\AndroidManifest.xml:9:9-15:19
+272            android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService"
+272-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\2c8e7be3c3a835e622c5d62141f7837a\transformed\play-services-mlkit-barcode-scanning-18.3.1\AndroidManifest.xml:10:13-91
+273            android:directBootAware="true"
+273-->[com.google.mlkit:common:18.11.0] C:\Users\PC\.gradle\caches\8.9\transforms\23f007133f04099ba3350375e0227004\transformed\common-18.11.0\AndroidManifest.xml:17:13-43
+274            android:exported="false" >
+274-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\2c8e7be3c3a835e622c5d62141f7837a\transformed\play-services-mlkit-barcode-scanning-18.3.1\AndroidManifest.xml:11:13-37
+275            <meta-data
+275-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\2c8e7be3c3a835e622c5d62141f7837a\transformed\play-services-mlkit-barcode-scanning-18.3.1\AndroidManifest.xml:12:13-14:85
+276                android:name="com.google.firebase.components:com.google.mlkit.vision.barcode.internal.BarcodeRegistrar"
+276-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\2c8e7be3c3a835e622c5d62141f7837a\transformed\play-services-mlkit-barcode-scanning-18.3.1\AndroidManifest.xml:13:17-120
+277                android:value="com.google.firebase.components.ComponentRegistrar" />
+277-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\2c8e7be3c3a835e622c5d62141f7837a\transformed\play-services-mlkit-barcode-scanning-18.3.1\AndroidManifest.xml:14:17-82
+278            <meta-data
+278-->[com.google.mlkit:vision-common:17.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\ecc0850e3e99a19cf02848df7fa0b933\transformed\vision-common-17.3.0\AndroidManifest.xml:12:13-14:85
+279                android:name="com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar"
+279-->[com.google.mlkit:vision-common:17.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\ecc0850e3e99a19cf02848df7fa0b933\transformed\vision-common-17.3.0\AndroidManifest.xml:13:17-124
+280                android:value="com.google.firebase.components.ComponentRegistrar" />
+280-->[com.google.mlkit:vision-common:17.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\ecc0850e3e99a19cf02848df7fa0b933\transformed\vision-common-17.3.0\AndroidManifest.xml:14:17-82
+281            <meta-data
+281-->[com.google.mlkit:common:18.11.0] C:\Users\PC\.gradle\caches\8.9\transforms\23f007133f04099ba3350375e0227004\transformed\common-18.11.0\AndroidManifest.xml:20:13-22:85
+282                android:name="com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar"
+282-->[com.google.mlkit:common:18.11.0] C:\Users\PC\.gradle\caches\8.9\transforms\23f007133f04099ba3350375e0227004\transformed\common-18.11.0\AndroidManifest.xml:21:17-120
+283                android:value="com.google.firebase.components.ComponentRegistrar" />
+283-->[com.google.mlkit:common:18.11.0] C:\Users\PC\.gradle\caches\8.9\transforms\23f007133f04099ba3350375e0227004\transformed\common-18.11.0\AndroidManifest.xml:22:17-82
+284        </service>
+285
+286        <provider
+286-->[com.google.mlkit:common:18.11.0] C:\Users\PC\.gradle\caches\8.9\transforms\23f007133f04099ba3350375e0227004\transformed\common-18.11.0\AndroidManifest.xml:9:9-13:38
+287            android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+287-->[com.google.mlkit:common:18.11.0] C:\Users\PC\.gradle\caches\8.9\transforms\23f007133f04099ba3350375e0227004\transformed\common-18.11.0\AndroidManifest.xml:10:13-78
+288            android:authorities="dev.proxylink.mlkitinitprovider"
+288-->[com.google.mlkit:common:18.11.0] C:\Users\PC\.gradle\caches\8.9\transforms\23f007133f04099ba3350375e0227004\transformed\common-18.11.0\AndroidManifest.xml:11:13-69
+289            android:exported="false"
+289-->[com.google.mlkit:common:18.11.0] C:\Users\PC\.gradle\caches\8.9\transforms\23f007133f04099ba3350375e0227004\transformed\common-18.11.0\AndroidManifest.xml:12:13-37
+290            android:initOrder="99" />
+290-->[com.google.mlkit:common:18.11.0] C:\Users\PC\.gradle\caches\8.9\transforms\23f007133f04099ba3350375e0227004\transformed\common-18.11.0\AndroidManifest.xml:13:13-35
+291
+292        <activity
+292-->[com.google.android.gms:play-services-base:18.5.0] C:\Users\PC\.gradle\caches\8.9\transforms\b13fb5edab805d98ce0a2fbf598e8c0b\transformed\play-services-base-18.5.0\AndroidManifest.xml:5:9-173
+293            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+293-->[com.google.android.gms:play-services-base:18.5.0] C:\Users\PC\.gradle\caches\8.9\transforms\b13fb5edab805d98ce0a2fbf598e8c0b\transformed\play-services-base-18.5.0\AndroidManifest.xml:5:19-85
+294            android:exported="false"
+294-->[com.google.android.gms:play-services-base:18.5.0] C:\Users\PC\.gradle\caches\8.9\transforms\b13fb5edab805d98ce0a2fbf598e8c0b\transformed\play-services-base-18.5.0\AndroidManifest.xml:5:146-170
+295            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+295-->[com.google.android.gms:play-services-base:18.5.0] C:\Users\PC\.gradle\caches\8.9\transforms\b13fb5edab805d98ce0a2fbf598e8c0b\transformed\play-services-base-18.5.0\AndroidManifest.xml:5:86-145
+296
+297        <meta-data
+297-->[com.google.android.gms:play-services-basement:18.4.0] C:\Users\PC\.gradle\caches\8.9\transforms\712b51ca0fa88d02bf5259d74ad6483f\transformed\play-services-basement-18.4.0\AndroidManifest.xml:6:9-122
+298            android:name="com.google.android.gms.version"
+298-->[com.google.android.gms:play-services-basement:18.4.0] C:\Users\PC\.gradle\caches\8.9\transforms\712b51ca0fa88d02bf5259d74ad6483f\transformed\play-services-basement-18.4.0\AndroidManifest.xml:6:20-65
+299            android:value="@integer/google_play_services_version" />
+299-->[com.google.android.gms:play-services-basement:18.4.0] C:\Users\PC\.gradle\caches\8.9\transforms\712b51ca0fa88d02bf5259d74ad6483f\transformed\play-services-basement-18.4.0\AndroidManifest.xml:6:66-119
+300
+301        <provider
+301-->[androidx.emoji2:emoji2:1.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\91dafd708a8ee95ef95fa36639d5817a\transformed\emoji2-1.3.0\AndroidManifest.xml:24:9-32:20
+302            android:name="androidx.startup.InitializationProvider"
+302-->[androidx.emoji2:emoji2:1.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\91dafd708a8ee95ef95fa36639d5817a\transformed\emoji2-1.3.0\AndroidManifest.xml:25:13-67
+303            android:authorities="dev.proxylink.androidx-startup"
+303-->[androidx.emoji2:emoji2:1.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\91dafd708a8ee95ef95fa36639d5817a\transformed\emoji2-1.3.0\AndroidManifest.xml:26:13-68
+304            android:exported="false" >
+304-->[androidx.emoji2:emoji2:1.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\91dafd708a8ee95ef95fa36639d5817a\transformed\emoji2-1.3.0\AndroidManifest.xml:27:13-37
+305            <meta-data
+305-->[androidx.emoji2:emoji2:1.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\91dafd708a8ee95ef95fa36639d5817a\transformed\emoji2-1.3.0\AndroidManifest.xml:29:13-31:52
+306                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+306-->[androidx.emoji2:emoji2:1.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\91dafd708a8ee95ef95fa36639d5817a\transformed\emoji2-1.3.0\AndroidManifest.xml:30:17-75
+307                android:value="androidx.startup" />
+307-->[androidx.emoji2:emoji2:1.3.0] C:\Users\PC\.gradle\caches\8.9\transforms\91dafd708a8ee95ef95fa36639d5817a\transformed\emoji2-1.3.0\AndroidManifest.xml:31:17-49
+308            <meta-data
+308-->[androidx.lifecycle:lifecycle-process:2.8.6] C:\Users\PC\.gradle\caches\8.9\transforms\e902c3dc4e89450113db2af2b96c4dc6\transformed\lifecycle-process-2.8.6\AndroidManifest.xml:29:13-31:52
+309                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+309-->[androidx.lifecycle:lifecycle-process:2.8.6] C:\Users\PC\.gradle\caches\8.9\transforms\e902c3dc4e89450113db2af2b96c4dc6\transformed\lifecycle-process-2.8.6\AndroidManifest.xml:30:17-78
+310                android:value="androidx.startup" />
+310-->[androidx.lifecycle:lifecycle-process:2.8.6] C:\Users\PC\.gradle\caches\8.9\transforms\e902c3dc4e89450113db2af2b96c4dc6\transformed\lifecycle-process-2.8.6\AndroidManifest.xml:31:17-49
+311            <meta-data
+311-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:29:13-31:52
+312                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+312-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:30:17-85
+313                android:value="androidx.startup" />
+313-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:31:17-49
+314        </provider>
+315
+316        <activity
+316-->[androidx.compose.ui:ui-tooling-android:1.7.2] C:\Users\PC\.gradle\caches\8.9\transforms\0714c1efdc4f09ed2df718e440c3def1\transformed\ui-tooling-release\AndroidManifest.xml:23:9-25:39
+317            android:name="androidx.compose.ui.tooling.PreviewActivity"
+317-->[androidx.compose.ui:ui-tooling-android:1.7.2] C:\Users\PC\.gradle\caches\8.9\transforms\0714c1efdc4f09ed2df718e440c3def1\transformed\ui-tooling-release\AndroidManifest.xml:24:13-71
+318            android:exported="true" />
+318-->[androidx.compose.ui:ui-tooling-android:1.7.2] C:\Users\PC\.gradle\caches\8.9\transforms\0714c1efdc4f09ed2df718e440c3def1\transformed\ui-tooling-release\AndroidManifest.xml:25:13-36
+319
+320        <service
+320-->[com.google.android.datatransport:transport-backend-cct:2.3.3] C:\Users\PC\.gradle\caches\8.9\transforms\4e522a228e645fba8a82b9d61626a72e\transformed\transport-backend-cct-2.3.3\AndroidManifest.xml:29:9-35:19
+321            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+321-->[com.google.android.datatransport:transport-backend-cct:2.3.3] C:\Users\PC\.gradle\caches\8.9\transforms\4e522a228e645fba8a82b9d61626a72e\transformed\transport-backend-cct-2.3.3\AndroidManifest.xml:30:13-103
+322            android:exported="false" >
+322-->[com.google.android.datatransport:transport-backend-cct:2.3.3] C:\Users\PC\.gradle\caches\8.9\transforms\4e522a228e645fba8a82b9d61626a72e\transformed\transport-backend-cct-2.3.3\AndroidManifest.xml:31:13-37
+323            <meta-data
+323-->[com.google.android.datatransport:transport-backend-cct:2.3.3] C:\Users\PC\.gradle\caches\8.9\transforms\4e522a228e645fba8a82b9d61626a72e\transformed\transport-backend-cct-2.3.3\AndroidManifest.xml:32:13-34:39
+324                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+324-->[com.google.android.datatransport:transport-backend-cct:2.3.3] C:\Users\PC\.gradle\caches\8.9\transforms\4e522a228e645fba8a82b9d61626a72e\transformed\transport-backend-cct-2.3.3\AndroidManifest.xml:33:17-94
+325                android:value="cct" />
+325-->[com.google.android.datatransport:transport-backend-cct:2.3.3] C:\Users\PC\.gradle\caches\8.9\transforms\4e522a228e645fba8a82b9d61626a72e\transformed\transport-backend-cct-2.3.3\AndroidManifest.xml:34:17-36
+326        </service>
+327        <service
+327-->[com.google.android.datatransport:transport-runtime:2.2.6] C:\Users\PC\.gradle\caches\8.9\transforms\766185652d9bc353d180ab9b89c0c66a\transformed\transport-runtime-2.2.6\AndroidManifest.xml:26:9-30:19
+328            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+328-->[com.google.android.datatransport:transport-runtime:2.2.6] C:\Users\PC\.gradle\caches\8.9\transforms\766185652d9bc353d180ab9b89c0c66a\transformed\transport-runtime-2.2.6\AndroidManifest.xml:27:13-117
+329            android:exported="false"
+329-->[com.google.android.datatransport:transport-runtime:2.2.6] C:\Users\PC\.gradle\caches\8.9\transforms\766185652d9bc353d180ab9b89c0c66a\transformed\transport-runtime-2.2.6\AndroidManifest.xml:28:13-37
+330            android:permission="android.permission.BIND_JOB_SERVICE" >
+330-->[com.google.android.datatransport:transport-runtime:2.2.6] C:\Users\PC\.gradle\caches\8.9\transforms\766185652d9bc353d180ab9b89c0c66a\transformed\transport-runtime-2.2.6\AndroidManifest.xml:29:13-69
+331        </service>
+332
+333        <receiver
+333-->[com.google.android.datatransport:transport-runtime:2.2.6] C:\Users\PC\.gradle\caches\8.9\transforms\766185652d9bc353d180ab9b89c0c66a\transformed\transport-runtime-2.2.6\AndroidManifest.xml:32:9-34:40
+334            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+334-->[com.google.android.datatransport:transport-runtime:2.2.6] C:\Users\PC\.gradle\caches\8.9\transforms\766185652d9bc353d180ab9b89c0c66a\transformed\transport-runtime-2.2.6\AndroidManifest.xml:33:13-132
+335            android:exported="false" />
+335-->[com.google.android.datatransport:transport-runtime:2.2.6] C:\Users\PC\.gradle\caches\8.9\transforms\766185652d9bc353d180ab9b89c0c66a\transformed\transport-runtime-2.2.6\AndroidManifest.xml:34:13-37
+336        <receiver
+336-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:34:9-52:20
+337            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+337-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:35:13-76
+338            android:directBootAware="false"
+338-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:36:13-44
+339            android:enabled="true"
+339-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:37:13-35
+340            android:exported="true"
+340-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:38:13-36
+341            android:permission="android.permission.DUMP" >
+341-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:39:13-57
+342            <intent-filter>
+342-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:40:13-42:29
+343                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+343-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:41:17-91
+343-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:41:25-88
+344            </intent-filter>
+345            <intent-filter>
+345-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:43:13-45:29
+346                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+346-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:44:17-85
+346-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:44:25-82
+347            </intent-filter>
+348            <intent-filter>
+348-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:46:13-48:29
+349                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+349-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:47:17-88
+349-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:47:25-85
+350            </intent-filter>
+351            <intent-filter>
+351-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:49:13-51:29
+352                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+352-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:50:17-95
+352-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\PC\.gradle\caches\8.9\transforms\540be8a05d5cf66a6c12ec8c5625a117\transformed\profileinstaller-1.3.1\AndroidManifest.xml:50:25-92
+353            </intent-filter>
+354        </receiver>
+355    </application>
+356
+357</manifest>

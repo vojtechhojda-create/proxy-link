@@ -26,6 +26,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -41,11 +42,13 @@ import dev.proxylink.core.Link
 import dev.proxylink.core.LinkState
 import dev.proxylink.ui.components.AppButton
 import dev.proxylink.ui.components.AppOutlinedButton
+import dev.proxylink.ui.theme.Spoj
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-// text and icons over the camera picture are white in every palette, also in the light one
-private val OnScrim = androidx.compose.ui.graphics.Color.White
+// v3.0.0: the camera picture is only in the field in the middle; around it is the opaque background of the theme, so the text and icons use the
+// colors of the theme (not white over a picture)
+private val OnScrim: androidx.compose.ui.graphics.Color @Composable get() = Spoj.colors.text
 
 // own qr scanner: camerax preview + ml kit barcode scanning (bundled model, works offline)
 @Composable
@@ -60,20 +63,21 @@ fun ScannerScreen(onResult: (String) -> Boolean, onClose: () -> Unit) {
     // after a right code the camera is replaced by the connection result, sending a file stays an explicit action
     var scanned by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim)) {
+    Box(Modifier.fillMaxSize().background(Spoj.colors.bg)) {
         if (scanned) {
             ScanResult(onAgain = { scanned = false }, onClose = onClose)
         } else if (granted) {
-            CameraPreview(torch = torch, onCode = { raw ->
-                val ok = onResult(raw)
-                if (ok) scanned = true else Toast.makeText(ctx, R.string.not_proxylink_code, Toast.LENGTH_SHORT).show()
-                ok
-            })
-            // the viewfinder: a soft rounded frame (28 dp), no text
-            Box(
-                Modifier.align(Alignment.Center).size(260.dp)
-                    .border(2.dp, OnScrim, RoundedCornerShape(28.dp)),
-            )
+            // the field of the camera: a rounded square (280 dp, corners 20 dp); nothing of the picture shows outside it, and a code outside it is not read
+            // (see insideField)
+            val field = RoundedCornerShape(20.dp)
+            Box(Modifier.align(Alignment.Center).size(280.dp).clip(field)) {
+                CameraPreview(torch = torch, onCode = { raw ->
+                    val ok = onResult(raw)
+                    if (ok) scanned = true else Toast.makeText(ctx, R.string.not_proxylink_code, Toast.LENGTH_SHORT).show()
+                    ok
+                })
+            }
+            Box(Modifier.align(Alignment.Center).size(280.dp).border(0.5.dp, Spoj.colors.outlineStrong, field))
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 IconButton(onClick = onClose) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close), tint = OnScrim)
@@ -157,6 +161,16 @@ private fun BoxScope.ScanResult(onAgain: () -> Unit, onClose: () -> Unit) {
 }
 
 @androidx.annotation.OptIn(ExperimentalGetImage::class)
+// the camera field is a square in the middle of the screen and the picture fills it (FILL_CENTER), so what is visible is the centered square of the
+// picture whose side is the shorter side. a code is accepted only when its whole box is inside that square
+private fun insideField(box: android.graphics.Rect?, width: Int, height: Int): Boolean {
+    if (box == null) return false
+    val side = minOf(width, height)
+    val left = (width - side) / 2
+    val top = (height - side) / 2
+    return box.left >= left && box.top >= top && box.right <= left + side && box.bottom <= top + side
+}
+
 @Composable
 private fun CameraPreview(torch: Boolean, onCode: (String) -> Boolean) {
     val owner = LocalLifecycleOwner.current
@@ -183,7 +197,8 @@ private fun CameraPreview(torch: Boolean, onCode: (String) -> Boolean) {
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { c ->
-            val view = PreviewView(c)
+            // a texture view (not a surface view), so the rounded field really clips the picture
+            val view = PreviewView(c).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE; scaleType = PreviewView.ScaleType.FILL_CENTER }
             val future = ProcessCameraProvider.getInstance(c)
             future.addListener({
                 val p = future.get()
@@ -198,9 +213,14 @@ private fun CameraPreview(torch: Boolean, onCode: (String) -> Boolean) {
                         proxy.close()
                         return@setAnalyzer
                     }
-                    scanner.process(InputImage.fromMediaImage(img, proxy.imageInfo.rotationDegrees))
+                    val rotation = proxy.imageInfo.rotationDegrees
+                    // the size of the picture as the person sees it (turned upright), to know where the field of the camera is in it
+                    val upW = if (rotation % 180 == 0) proxy.width else proxy.height
+                    val upH = if (rotation % 180 == 0) proxy.height else proxy.width
+                    scanner.process(InputImage.fromMediaImage(img, rotation))
                         .addOnSuccessListener { codes ->
-                            val raw = codes.firstNotNullOfOrNull { it.rawValue }
+                            // only a code that lies wholly inside the field is accepted; a code outside it (that the person does not see) is ignored
+                            val raw = codes.firstNotNullOfOrNull { code -> if (insideField(code.boundingBox, upW, upH)) code.rawValue else null }
                             if (raw != null && busy.compareAndSet(false, true)) {
                                 ContextCompat.getMainExecutor(c).execute {
                                     // a wrong code re-arms the scanner after a moment, a right one ends the screen

@@ -36,6 +36,7 @@ import dev.proxylink.ui.components.AppOutlinedButton
 import dev.proxylink.ui.components.AppTextButton
 import dev.proxylink.ui.components.DeviceIcon
 import dev.proxylink.ui.components.Panel
+import dev.proxylink.ui.components.ProxySlideAction
 import dev.proxylink.ui.components.StateNote
 import dev.proxylink.ui.components.SubScreen
 import dev.proxylink.ui.components.rememberAuthGuard
@@ -47,6 +48,7 @@ fun PhonesSection(onBack: () -> Unit, onScan: () -> Unit) {
     val ctx = LocalContext.current
     val guard = rememberAuthGuard()
     var forgetting by remember { mutableStateOf<PhonePeer?>(null) }
+    var forgetReset by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { PhoneLink.load() }
     val st = PhoneLink.state
 
@@ -80,11 +82,18 @@ fun PhonesSection(onBack: () -> Unit, onScan: () -> Unit) {
         AppDialog(
             onDismissRequest = { forgetting = null },
             title = { Text(stringResource(R.string.forget_device_title, p.name)) },
-            text = { Text(stringResource(R.string.forget_phone_text)) },
-            confirmButton = {
-                // forgetting a paired device is a change of security: verified first when the user switched that on
-                AppTextButton(onClick = { guard.run(AuthPurpose.SECURITY_CHANGE) { PhoneLink.forget(p.id); forgetting = null } }) { Text(stringResource(R.string.forget)) }
+            text = {
+                Column {
+                    Text(stringResource(R.string.forget_phone_text))
+                    // v3: unpairing is confirmed by sliding; it is a change of security, so it is verified first when the user switched that on
+                    ProxySlideAction(
+                        text = stringResource(R.string.forget),
+                        onConfirm = { guard.run(AuthPurpose.SECURITY_CHANGE, onNotDone = { forgetReset++ }) { PhoneLink.forget(p.id); forgetting = null } },
+                        modifier = Modifier.padding(top = 16.dp), resetKey = forgetReset,
+                    )
+                }
             },
+            confirmButton = {},
             dismissButton = { AppTextButton(onClick = { forgetting = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
@@ -107,7 +116,7 @@ fun PhoneLinkHost() {
             title = { Text(stringResource(R.string.phone_pair_code_title, st.peer)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(st.code.chunked(3).joinToString(" "), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+                    Text(st.code.chunked(3).joinToString(" "), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Medium)
                     if (st.answered) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))

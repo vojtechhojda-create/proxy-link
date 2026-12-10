@@ -69,6 +69,9 @@ data class Item(
         }
 }
 
+// how long an incoming request waits for the person (the panel counts it down, the screen is kept on for at most 70 s of it)
+const val REQUEST_EXPIRY_MS = 60_000L
+
 data class ShareReq(
     val sid: String,
     val kind: String,
@@ -76,6 +79,8 @@ data class ShareReq(
     val size: Long,
     val mime: String,
     val from: String = "",   // set when relayed from another phone
+    // v3.0.0: an incoming request that nobody answers expires after REQUEST_EXPIRY_MS (it is then refused, like pressing "decline")
+    val expiresAt: Long = System.currentTimeMillis() + REQUEST_EXPIRY_MS,
 ) {
     // a sender that is not the paired pc itself (another phone seen through the pc)
     val unknown: Boolean get() = from.isNotBlank()
@@ -178,6 +183,8 @@ object Link {
             prefs.secret(pcId) != null && prefs.pin(pcId)?.equals(expectedFp, ignoreCase = true) == true
 
     val connectedPcId: String? get() = if (state == LinkState.CONNECTED) pcId.ifEmpty { null } else null
+    // the address of the connected device (shown in the status card of the dashboard), null when not connected
+    val connectedHost: String? get() = if (state == LinkState.CONNECTED) peer?.host?.ifEmpty { null } else null
     var guest by mutableStateOf(false); private set
     var pcName by mutableStateOf(""); private set
     var clipEnabled by mutableStateOf(true); private set
@@ -552,7 +559,11 @@ object Link {
                 // a sender that is not the paired pc is never accepted automatically while verification for it is on (the user confirms,
                 // after the check from settings > privacy and security)
                 else if (prefs.autoAccept && !(r.unknown && prefs.authReceiveUnknown) && (r.kind != "file" || prefs.autoAcceptMaxMb == 0 || r.size <= prefs.autoAcceptMaxMb * 1_048_576L)) accept(r)
-                else { requests.add(r); Notifier.request(app, r, pcName) }
+                else {
+                    requests.add(r); Notifier.request(app, r, pcName)
+                    // nobody answered in time: refuse it (a request that was handled meanwhile is not found, so nothing happens)
+                    main.postDelayed({ requests.firstOrNull { it.sid == r.sid }?.let { deny(it) } }, REQUEST_EXPIRY_MS)
+                }
             }
             "share.text" -> meta.remove(m.getString("sid"))?.let {
                 val item = Item(

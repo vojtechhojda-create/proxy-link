@@ -17,8 +17,17 @@ import androidx.compose.ui.unit.dp
 // The corners come from MaterialTheme.shapes (xs 10, s 14, m 20, l 28, xl 36 by default; the user's corner choice scales all of them).
 object ProxyTokens {
     // spacing (4 dp grid)
-    val screenMargin: Dp = 20.dp
-    val cardGap: Dp = 12.dp
+    val screenMargin: Dp = 16.dp
+    val cardGap: Dp = 16.dp
+    // v3 one set of spacing: 8 dp inside a group, 16 dp between groups and cards; the top bar of every page is at least 56 dp high
+    val gap: Dp = 8.dp
+    val section: Dp = 16.dp
+    val headerHeight: Dp = 56.dp
+    // v3 one logic of button heights: medium 56, small 40, extra small 32; every touch target is at least 48 dp
+    val buttonMedium: Dp = 56.dp
+    val buttonSmall: Dp = 40.dp
+    val buttonXs: Dp = 32.dp
+    val minTouch: Dp = 48.dp
     val touchMin: Dp = 48.dp
 
     // sizes

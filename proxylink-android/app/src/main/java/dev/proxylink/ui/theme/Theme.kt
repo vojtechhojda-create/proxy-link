@@ -22,7 +22,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-data class LogoColors(val tile: Color, val line: Color)
+// the logo has two colors of the brackets (line) and the bar between them (bar, the same as the line unless the theme gives it its own accent)
+data class LogoColors(val tile: Color, val line: Color, val bar: Color = line)
 
 // the color of the "connected" state (the accent color unless the theme sets another)
 val LocalSuccessColor = staticCompositionLocalOf { Color.Unspecified }
@@ -46,7 +47,7 @@ fun LegacyLook(content: @Composable () -> Unit) {
     }
 }
 
-val LocalLogoColors = staticCompositionLocalOf { LogoColors(Palettes.brand.dark.logoTile, Palettes.brand.dark.logoLine) }
+val LocalLogoColors = staticCompositionLocalOf { LogoColors(Palettes.brand.dark.logoTile, Palettes.brand.dark.logoLine, Palettes.brand.dark.logoBar) }
 
 private fun Context.activity(): Activity? {
     var c = this
@@ -65,7 +66,7 @@ fun ProxylinkTheme(content: @Composable () -> Unit) {
     val dark = PaletteStore.mode.isDark(isSystemInDarkTheme())
     val variant = PaletteStore.current.variant(dark)
     val scheme = variant.scheme
-    val logo = LogoColors(variant.logoTile, variant.logoLine)
+    val logo = LogoColors(variant.logoTile, variant.logoLine, variant.logoBar)
     // the named tokens of the final visual spec: fixed for the built-in brand, derived (3.3) for every other theme
     val spoj = variant.spoj ?: remember(scheme, dark) { deriveSpojColors(scheme, dark) }
 
@@ -109,7 +110,11 @@ fun ProxylinkTheme(content: @Composable () -> Unit) {
         // 8.17: the cursor and the selection handles are accent-ui, the highlighted text accent-ui at 32 %
         val selection = remember(spoj) { androidx.compose.foundation.text.selection.TextSelectionColors(spoj.accentUi, spoj.accentUi.copy(alpha = 0.32f)) }
         CompositionLocalProvider(androidx.compose.foundation.text.selection.LocalTextSelectionColors provides selection) {
-            MaterialTheme(colorScheme = scheme, typography = typography, shapes = shapes, content = content)
+            MaterialTheme(colorScheme = scheme, typography = typography, shapes = shapes) {
+                // text without its own color used the default content color, which is BLACK outside a surface: invisible on the dark theme.
+                // every text now starts from the text color of the theme
+                CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides spoj.text, content = content)
+            }
         }
     }
 }

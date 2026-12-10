@@ -2,9 +2,36 @@
 
 backlog a stav požadavků (verze 2.0.0-alpha.4). stavy: HOTOVO-OVĚŘENO (build i telefon) / NEOVĚŘENO (je v kódu a v ui, bez překladu a testu na telefonu) / ČÁSTEČNĚ / CHYBÍ / ODLOŽENO. nic z této verze není HOTOVO-OVĚŘENO: poslední build prošel před celkem 4 (schránka); všechno novější je jen napsané a staticky zkontrolované (závorky, klíče řetězců), což není překlad ani test.
 
+## redesign 3.0.0 (aktuální směr, 8. 12. 2026; nahrazuje akcenty Granát / Ocel / Jantar a sklo z dřívějších bloků)
+stav: build prošel (hlásí autor, jedna malá chyba čeká na log od autora a zatím se neřeší); na telefonu a tabletu NEOVĚŘENO
+- témata Brand a Černobílé, tmavé i světlé, výchozí podle systému: v kódu. Černobílé světlé zatím není, jen výchozí světlé barvy Materialu bez zelené (TODO v Palette.kt). migrace Prefs schema 4 (téma, režim, odstranění voleb písma, zaoblení a hustoty)
+- nástěnka (název, stavová karta 64 dp s pěti stavy + Připojování, mřížka 2x2 bez scrollu, kapsle 56 dp): v kódu, na 360x640 NEOVĚŘENO
+- příchozí žádost (dolní panel, odpočet 60 s, oznámení s akcemi, celoobrazovková žádost, obrazovka zapnutá jen po dobu žádosti, nejdéle 70 s): v kódu, na zamčeném telefonu a Androidu 14+ NEOVĚŘENO
+- Sdílení (seznam přenosů se stavy z historie a z přenosů této relace, filtry): v kódu
+- Nastavení (Funkce, Vzhled, Zabezpečení, O aplikaci): v kódu. přepínač "sdílení poblíž" záměrně chybí, dokud funkce neexistuje
+- tablet (lišta 64 dp, dva sloupce, panel max 560 dp), banner "Vzhled byl upraven": v kódu, NEOVĚŘENO
+- čeká na schválení: smazání nepoužitých souborů a řetězců po redesignu (seznam v PROJECT_STATUS.md)
+- nezahájeno: sdílení poblíž (viz níže), Černobílé světlé, silná hrana ze zadání má pod 3:1 (rozhodnutí autora, docs/contrast.md)
+
+## fronta požadavků autora (8. 12. 2026, po celku 7), v pořadí důležitosti
+- QR kódy tečkované s korekcí 30 % a skener jen s polem kamery: HOTOVO V KÓDU (celek 7), NEOVĚŘENO kamerou
+- tmavý režim: nadpisy a některé texty v Nastavení nejsou vidět: PŘÍČINA NALEZENA (chyběl LocalContentColor, text bez barvy byl černý), OPRAVENO V KÓDU (celek 8), NEOVĚŘENO na zařízení
+- tmavý režim: jemnější akcenty jako tečka u připojeného zařízení na nástěnce; barva tečky podle stavu (zelená připojeno, oranžová čeká, bílá výchozí, když se nehledá zařízení): V KÓDU (celek 8), NEOVĚŘENO na zařízení
+- Černobílé téma: volba akcentu v Nastavení > Vzhled: žádný / podle stavu (např. zelená při připojení) / barva z palety: CHYBÍ, potřebuje rozhodnutí o paletě
+- logo pro tmavý režim s jednoduchým nenápadným akcentem (tvar značky se nemění, jen barvy; launcher ikona a monochromatická ikona zůstávají podle originálu): V KÓDU (celek 10: šedé závorky, zelená příčka), NEOVĚŘENO na zařízení
+- hudba: obrázek skladby u přehrávače. pc už obal posílá (media.art, docs/protocol-media-screen.md) a systémový přehrávač ho ukazuje; zbývá zjistit, kde ho autor v aplikaci nevidí: ČÁSTEČNĚ, ověřit čtením kódu, pc se nemění
+- schránka Android -> pc automaticky: obráceně funguje. Android 10 a novější zakazuje čtení schránky na pozadí, takže plně automatické odeslání bez akce uživatele nejde bez omezení; možnosti: odeslání při návratu do aplikace, zkratka nebo dlaždice rychlého nastavení, klávesnice (IME), služba přístupnosti. CHYBÍ, potřebuje rozhodnutí autora o kompromisu
+- sdílení přes hotspot (dlaždice dole na nástěnce): vybrat soubor, zapnout hotspot, zjistit zařízení poblíž a poslat žádost. totéž co plánované sdílení poblíž (Bluetooth + hotspot); potřebuje nový přímý protokol telefon-telefon, oprávnění Bluetooth a NEARBY_WIFI_DEVICES. NEZAHÁJENO, největší položka
+- auto-connect: autor potvrdil, že funguje: HOTOVO-OVĚŘENO (autorem)
+
 ## v3 (směr, rozhodnutí autora: rozšiřovat android 2.2.3 po celcích)
-- celek 1: ProxyActionButton, ProxySlideAction: napsáno, NEPŘELOŽENO, nezapojeno (viz PROJECT_STATUS.md)
-- zbývá z požadavků v3 (nezahájeno): kapsle navigace, akcenty Granát / Ocel / Jantar, spodní panel, QR s tokenem 128 bitů a hashem, náhledy sdílení, sdílení poblíž (BLE + LocalOnlyHotspot, šifrovaný kanál), režimy služby, kontrola aktualizací z GitHub Releases, marketplace, docs/android.md, docs/security.md
+- celek 1: ProxyActionButton, ProxySlideAction: napsáno, NEPŘELOŽENO (viz PROJECT_STATUS.md)
+- celek 2: komponenty zapojeny (nástěnka, odeslání souboru, odpárování), kapsle navigace, okraje 16 dp, akcenty Granát / Ocel / Jantar, zobrazená verze 3.0.0: napsáno, NEPŘELOŽENO (viz PROJECT_STATUS.md)
+- celek vzhled: ikony (24 vector drawable), konstanty, kapsle, skrytí sdílení, nová nástěnka, segmenty sdílení + náhledy, čtyři karty nastavení + stránka Funkce, spodní panel (komponenta + ukázka), docs/contrast.md: napsáno, NEPŘELOŽENO (viz PROJECT_STATUS.md)
+- styl M3E (vlastní tvary a stisk), fonty (Inconsolata + Manrope), plochý povrch (FLAT_ONLY), karty 28 dp, příchozí žádost jako panel, Granát #D67579: napsáno, NEPŘELOŽENO (viz PROJECT_STATUS.md)
+- odloženo: odstranění starých voleb Vzhledu a dlaždic akcí (po buildu), ShareConfirm jako panel, celek 3 (QR, připojení, zabezpečení)
+- zbývá z požadavků v3 (nezahájeno): slider pro nebezpečný typ souboru (potřebuje klasifikaci typů), panel v toku příchozí žádosti a odeslání, QR s tokenem 128 bitů a hashem, náhledy sdílení, sdílení poblíž (BLE + LocalOnlyHotspot, šifrovaný kanál), režimy služby, kontrola aktualizací z GitHub Releases, marketplace, docs/android.md, docs/security.md
+- sdílení poblíž (požadavek autora 8. 12. 2026): Bluetooth najde příjemce, vytvoří se dočasný hotspot (LocalOnlyHotspot), příjemce se připojí, po přenosu se vše odpojí a údaje sítě se zapomenou; šifrovaný kanál. STAV: ZATÍM NEEXISTUJE (nezahájeno). v Nastavení > Funkce proto zatím NENÍ přepínač (zadání: výchozí vypnuto, popis jednou větou; přepínač se přidá, až bude funkce skutečně fungovat). závislost: nový přímý protokol android-android (viz ANDROID-ANDROID níže), pc se nemění; potřebuje oprávnění Bluetooth (scan / advertise / connect) a NEARBY_WIFI_DEVICES, které manifest dnes nemá
 - závislost na pc: žádná pro celek 1; QR a protokol v3 budou vyžadovat rozhodnutí o kompatibilitě s protokolem 2 na pc
 
 ## budoucí etapy (schváleno do plánu, neimplementováno)

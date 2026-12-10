@@ -133,6 +133,10 @@ val LocalBackdrop = compositionLocalOf<Backdrop?> { null }
 // true inside a glass surface: what sits in it does not blur again, it only keeps a light tint and an edge
 val LocalInGlass = compositionLocalOf { false }
 
+// v3: every surface is flat (solid fill, a plain outline), the background is solid, no blur, no shadow, no gradient. the code of the glass stays for now
+// (it is switched off here in one place) and is removed later
+private const val FLAT_ONLY = true
+
 // puts the background (solid or the gradient) behind [content] and makes it available as the backdrop of the glass surfaces
 @Composable
 fun AppBackdrop(content: @Composable () -> Unit) {
@@ -148,7 +152,7 @@ fun AppBackdrop(content: @Composable () -> Unit) {
         lifecycle.addObserver(o)
         onDispose { lifecycle.removeObserver(o) }
     }
-    val drifting = BackgroundStore.animate && MotionStore.active && BackgroundStore.type == BackgroundType.GRADIENT && started
+    val drifting = !FLAT_ONLY && BackgroundStore.animate && MotionStore.active && BackgroundStore.type == BackgroundType.GRADIENT && started
     val phase = if (drifting) slowPhase() else 0.5f
     val dark = c.background.luminance() < 0.5f
     Box(Modifier.fillMaxSize().onGloballyPositioned { backdrop.origin = it.positionInRoot() }) {
@@ -183,7 +187,7 @@ private fun slowPhase(): Float {
 
 private fun DrawScope.drawAppBackground(bg: Color, primary: Color, secondary: Color, dark: Boolean, phase: Float) {
     drawRect(bg)
-    if (BackgroundStore.type != BackgroundType.GRADIENT) return
+    if (FLAT_ONLY || BackgroundStore.type != BackgroundType.GRADIENT) return
     val g = BackgroundStore.gradient
     // the one decoration of PROXYglass "Spoj" (drawn after the gradient, see below), only with the effects on
     val f = (g.intensity ?: BackgroundStore.intensities[BackgroundStore.intensity])
@@ -300,7 +304,7 @@ fun Modifier.glass(
     val spec = if (level == GlassLevel.INTERACTIVE) GlassStore.buttonSpec else GlassStore.spec
     val ls = level.style()
     val look = when {
-        GlassStore.mode == GlassMode.SOLID -> Look.SOLID
+        FLAT_ONLY || GlassStore.mode == GlassMode.SOLID -> Look.SOLID
         windowBlur != null -> Look.WINDOW
         nested -> Look.FLAT
         GlassStore.mode == GlassMode.REAL && backdrop != null -> Look.REAL
@@ -328,7 +332,7 @@ fun Modifier.glass(
             // a card casts a soft shadow (about 0/8 dp offset, 24 dp spread, black 0.28) only with the real glass; the other looks keep it flat
             val shadowDp = if (!legacy && level == GlassLevel.SURFACE && look == Look.REAL) 24f else ls.shadowDp
             val shadowAlpha = if (!legacy && level == GlassLevel.SURFACE && look == Look.REAL) 0.28f else ls.shadowAlpha
-            if (shadowDp > 0f && look != Look.FLAT) {
+            if (shadowDp > 0f && look != Look.FLAT && look != Look.SOLID) {
                 val r = shadowDp * density
                 drawIntoCanvas { canvas ->
                     val paint = androidx.compose.ui.graphics.Paint()
@@ -391,7 +395,7 @@ fun Modifier.glass(
             val litB = (if (dark) 0.05f else 0.20f) * spec.border
             drawOutline(
                 outline,
-                if (legacy) Brush.linearGradient(
+                if (look == Look.SOLID) androidx.compose.ui.graphics.SolidColor(edge) else if (legacy) Brush.linearGradient(
                     0f to Color.White.copy(alpha = litA), 0.45f to Color.White.copy(alpha = litB), 1f to edge.copy(alpha = if (dark) 0.55f else 0.85f),
                     start = Offset.Zero, end = Offset(size.width, size.height),
                 ) else Brush.verticalGradient(
@@ -583,7 +587,7 @@ fun Modifier.pressScale(press: State<Float>, maxGrow: Dp = 2.dp): Modifier = gra
 // ---------------------------------------------------------------------------------------------------------------------------------
 
 fun applyWindowBlur(window: Window, real: Boolean, radiusPx: Int = 56) {
-    if (real) {
+    if (real && !FLAT_ONLY) {
         window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
         window.attributes = window.attributes.also { it.blurBehindRadius = radiusPx }
         window.setDimAmount(0.16f)
@@ -681,4 +685,4 @@ private fun SpojDialog(
 }
 
 private fun Modifier.androidx_shadow(shape: androidx.compose.ui.graphics.Shape, color: androidx.compose.ui.graphics.Color): Modifier =
-    this.shadow(12.dp, shape, clip = false, ambientColor = color, spotColor = color)
+    this   // v3: no shadows (the dialog is told apart by its edge, not by a shadow)
